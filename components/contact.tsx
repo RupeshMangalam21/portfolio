@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Mail, Phone, MapPin, Github, Linkedin, Twitter } from "lucide-react"
+import { Mail, Phone, MapPin, Github, Linkedin } from "lucide-react"
 import { motion } from "framer-motion"
 import { useInView } from "react-intersection-observer"
 
@@ -71,7 +71,7 @@ export default function Contact() {
               Contact Information
             </motion.h3>
             <motion.p variants={item} className="text-gray-700 dark:text-gray-300 mb-8">
-              I'm currently looking for new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!
+              I'm based in Chandigarh, India. Email me about a role, a project, or a question, and I'll get back to you.
             </motion.p>
 
             <motion.div variants={item} className="space-y-4">
@@ -79,7 +79,9 @@ export default function Contact() {
                 <Mail className="w-5 h-5 text-teal-500 dark:text-teal-400 mt-1 mr-3" />
                 <div>
                   <h4 className="font-medium text-gray-900 dark:text-white">Email</h4>
-                  <p className="text-gray-700 dark:text-gray-300">rupeshmangalam.work@gmail.com</p>
+                  <a href="mailto:rupeshmangalam.work@gmail.com" className="text-gray-700 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 transition-colors">
+                    rupeshmangalam.work@gmail.com
+                  </a>
                 </div>
               </div>
 
@@ -87,7 +89,9 @@ export default function Contact() {
                 <Phone className="w-5 h-5 text-teal-500 dark:text-teal-400 mt-1 mr-3" />
                 <div>
                   <h4 className="font-medium text-gray-900 dark:text-white">Phone</h4>
-                  <p className="text-gray-700 dark:text-gray-300">(+91) 7696290139</p>
+                  <a href="tel:+917696290139" className="text-gray-700 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 transition-colors">
+                    (+91) 7696290139
+                  </a>
                 </div>
               </div>
 
@@ -95,20 +99,17 @@ export default function Contact() {
                 <MapPin className="w-5 h-5 text-teal-500 dark:text-teal-400 mt-1 mr-3" />
                 <div>
                   <h4 className="font-medium text-gray-900 dark:text-white">Location</h4>
-                  <p className="text-gray-700 dark:text-gray-300">Punjab, India</p>
+                  <p className="text-gray-700 dark:text-gray-300">Chandigarh, India</p>
                 </div>
               </div>
             </motion.div>
 
             <motion.div variants={item} className="flex space-x-4 mt-8">
-              <a href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400 transition-colors">
+              <a href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400 transition-colors" aria-label="GitHub">
                 <Github className="w-6 h-6" />
               </a>
-              <a href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400 transition-colors">
+              <a href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400 transition-colors" aria-label="LinkedIn">
                 <Linkedin className="w-6 h-6" />
-              </a>
-              <a href="#" className="text-gray-600 hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400 transition-colors">
-                <Twitter className="w-6 h-6" />
               </a>
             </motion.div>
           </motion.div>

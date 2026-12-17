@@ -35,11 +35,10 @@ export default function Hero() {
             Rupesh Mangalam
           </motion.h1>
           <motion.h2 variants={item} className="text-2xl md:text-4xl lg:text-5xl font-semibold text-gray-600 dark:text-gray-300 mb-6">
-            Software Developer
+            Software Engineer
           </motion.h2>
           <motion.p variants={item} className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400 text-lg mb-8">
-            Aspiring Fullstack Developer with a strong foundation in JavaScript, React, Node.js, and a growing
-            proficiency in backend technologies. Building user-centric, scalable applications.
+            Software engineer in Chandigarh, India. I lead a full-stack HRMS from architecture to testing, and I test AI chat and voice agents.
           </motion.p>
           <motion.div variants={item} className="flex justify-center space-x-4 mb-8">
           <Button asChild className="bg-teal-500 hover:bg-teal-600 text-white">
@@ -52,7 +51,7 @@ export default function Hero() {
             className="border-teal-500 text-teal-500 hover:bg-teal-50 dark:border-teal-400 dark:text-teal-400 dark:hover:bg-gray-800"
           >
             <a
-              href="https://drive.google.com/uc?export=download&id=1ug7JHf8L965KxW4FPd9d3W45KJVRX8OV"
+              href="/Rupesh_Mangalam_Resume.pdf"
               download
               target="_blank"
               rel="noopener noreferrer"

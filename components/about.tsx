@@ -61,37 +61,52 @@ export default function About() {
 
           <motion.div variants={container} initial="hidden" animate={inView ? "visible" : "hidden"}>
             <motion.p variants={item} className="text-gray-700 dark:text-gray-300 mb-6">
-              I'm Rupesh Mangalam, a Software Developer with a strong foundation in JavaScript, React, Node.js, and a
-              growing proficiency in backend technologies like Docker, Redis, and SQLAlchemy.
+              I'm a software engineer in Chandigarh with a year of client-facing experience. I lead SQE360, a full-stack HRMS, from architecture through testing, and I use Cursor and GitHub Copilot in that work.
             </motion.p>
             <motion.p variants={item} className="text-gray-700 dark:text-gray-300 mb-6">
-              Recent Bachelor of Engineering Grad in Computer Science at Chandigarh University,
-              I'm passionate about building user-centric, scalable applications and eager to deepen my expertise
-              in containerized environments and database management.
+              I test AI chat and voice agents on Salesforce Agentforce, and I build agent orchestration, real-time systems, and full-stack products in Python, TypeScript, Next.js, and Java.
             </motion.p>
             <motion.p variants={item} className="text-gray-700 dark:text-gray-300 mb-6">
-              Here are a few technologies I've been working with recently:
+              I own the work across backend, frontend, and AI, and I look for edge cases before customers do.
+            </motion.p>
+            <motion.p variants={item} className="text-gray-700 dark:text-gray-300 mb-6">
+              Technologies I work with:
             </motion.p>
 
             <motion.ul variants={item} className="grid grid-cols-2 gap-2 text-gray-700 dark:text-gray-300">
-              <li className="flex items-center">
-                <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span> JavaScript/TypeScript
-              </li>
-              <li className="flex items-center">
-                <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span> React/Next.js
-              </li>
-              <li className="flex items-center">
-                <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span> Node.js
-              </li>
-              <li className="flex items-center">
-                <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span> Python
-              </li>
-              <li className="flex items-center">
-                <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span> Docker
-              </li>
-              <li className="flex items-center">
-                <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span> PostgreSQL/Firebase
-              </li>
+              {[
+                "Agentforce Studio",
+                "AI agent orchestration",
+                "Real-time task execution",
+                "Conversation-flow validation",
+                "Python",
+                "TypeScript",
+                "JavaScript",
+                "Java",
+                "React / Next.js",
+                "Tailwind CSS",
+                "Flask / Django",
+                "Node.js / Prisma",
+                "REST / SOAP",
+                "WebSockets / asyncio",
+                "Redis",
+                "PostgreSQL",
+                "SQLite",
+                "Firebase Firestore",
+                "MuleSoft Anypoint",
+                "Playwright (Java / Python)",
+                "Selenium / TestNG",
+                "PyTest / Jest",
+                "Postman / REST Assured",
+                "Cursor / GitHub Copilot",
+                "Docker / Git",
+                "GitHub Actions / CI/CD",
+              ].map((skill) => (
+                <li key={skill} className="flex items-start">
+                  <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span>
+                  <span>{skill}</span>
+                </li>
+              ))}
             </motion.ul>
           </motion.div>
         </div>

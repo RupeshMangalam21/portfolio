@@ -28,8 +28,8 @@ export default function ClientLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <title>Rupesh Mangalam | Software Developer</title>
-        <meta name="description" content="Rupesh Mangalam - Software Developer Portfolio" />
+        <title>Rupesh Mangalam | Software Engineer</title>
+        <meta name="description" content="Software engineer in Chandigarh building full-stack products and testing AI chat and voice agents." />
         <link rel="icon" href="/favicon.ico" />
       </head>
       <body className={inter.className}>

@@ -15,13 +15,9 @@ type Education = {
 const education: Education[] = [
   {
     institution: "Chandigarh University",
-    degree: "Bachelor of Engineering (BE), Computer Science and Engineering",
-    date: "2021 - Present (Graduating July 2025)",
-    details: [
-      "Currently pursuing Computer Science and Engineering",
-      "Focusing on full-stack development and software engineering principles",
-      "Participating in hackathons and coding competitions",
-    ],
+    degree: "B.E. Computer Science & Engineering",
+    date: "2021 – 2025",
+    details: ["Punjab"],
   },
   {
     institution: "Sanskar International School",
@@ -37,40 +33,109 @@ const education: Education[] = [
   },
 ]
 
-type Achievement = {
+type Entry = {
   title: string
   organization: string
-  date: string
+  date?: string
   description: string[]
 }
 
-const achievements: Achievement[] = [
+const work: Entry[] = [
+  {
+    title: "Associate SDET",
+    organization: "SQE Labs | Caelius Consulting",
+    date: "July 2025 – Present",
+    description: [
+      "Owned quality from design through execution on client projects across AI and Salesforce, automotive, retail, HRMS, and non-profit work.",
+      "Leading SQE360, a workforce-management HRMS, from architecture through development and testing. Full-stack TypeScript, Next.js, and Prisma, with third-party integrations, using Cursor and GitHub Copilot.",
+      "Tested Salesforce Agentforce Studio chat and voice agents for Bennett & Porter and the Points of Light Foundation, covering intent recognition, conversation flow, response quality, and fallback.",
+      "Validated REST and SOAP integrations through MuleSoft Anypoint.",
+      "Ford: Playwright in Java, including parallel async runs.",
+      "Dunnhumby: Java, Selenium, and TestNG regression, plus Postman API checks.",
+      "An HRMS client: Playwright in Python with the page object model, aligned with CI/CD.",
+    ],
+  },
+  {
+    title: "ocf-data-sampler",
+    organization: "OpenClimateFix",
+    description: [
+      "Open-source contributions through multiple pull requests that improved preprocessing pipelines and data extraction utilities, with PyTest tests.",
+    ],
+  },
+]
+
+const achievements: Entry[] = [
   {
     title: "Tekathon 2.0",
-    organization: "Smart India Hackathon 2023 Regionals",
-    date: "September 2023",
-    description: [
-      "Led a team of 6 members to victory, qualifying for Smart India Hackathon 2023 Regionals",
-      "Ranked top 30 out of 700+ teams",
-    ],
+    organization: "",
+    description: ["Led a team of 6."],
+  },
+  {
+    title: "Smart India Hackathon 2023 Regionals",
+    organization: "",
+    date: "2023",
+    description: ["Top 30 of 700+ teams."],
   },
   {
     title: "Pharma-thon 1.0",
     organization: "",
     date: "November 2023",
-    description: ["Led a team of 2 members to secure first runner-up position out of 30+ teams"],
+    description: ["First runner-up."],
   },
   {
-    title: "Tomato Grand Challenge Hackathon",
+    title: "Tomato Grand Challenge",
     organization: "",
     date: "November 2023",
-    description: ["Led a team to secure first runner-up position out of 30+ teams"],
+    description: ["First runner-up."],
   },
 ]
 
+function EntryList({ entries }: { entries: Entry[] }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="space-y-8"
+    >
+      {entries.map((entry, index) => (
+        <motion.div
+          key={entry.title}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: index * 0.1 }}
+          className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md"
+        >
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+            {entry.title}
+            {entry.organization && (
+              <span className="text-teal-500 dark:text-teal-400"> @ {entry.organization}</span>
+            )}
+          </h3>
+          {entry.date && <p className="text-gray-600 dark:text-gray-400 mb-4">{entry.date}</p>}
+          <ul className={entry.date ? "space-y-3" : "space-y-3 mt-4"}>
+            {entry.description.map((item) => (
+              <motion.li
+                key={item}
+                className="flex text-gray-700 dark:text-gray-300"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span>
+                <span>{item}</span>
+              </motion.li>
+            ))}
+          </ul>
+        </motion.div>
+      ))}
+    </motion.div>
+  )
+}
+
 export default function Experience() {
   const [activeTab, setActiveTab] = useState(0)
-  const [activeSection, setActiveSection] = useState<"education" | "achievements">("education")
+  const [activeSection, setActiveSection] = useState<"work" | "education" | "achievements">("work")
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,
@@ -85,38 +150,34 @@ export default function Experience() {
           transition={{ duration: 0.5 }}
           className="text-3xl md:text-4xl font-bold text-center mb-8"
         >
-          <span className="text-teal-500 dark:text-teal-400">Education</span> & Achievements
+          <span className="text-teal-500 dark:text-teal-400">Experience</span>
         </motion.h2>
 
         <div ref={ref} className="max-w-3xl mx-auto">
           <div className="flex justify-center mb-8">
-            <div className="flex space-x-4">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={cn(
-                  "px-4 py-2 rounded-md transition-colors",
-                  activeSection === "education"
-                    ? "bg-teal-500 text-white"
-                    : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300",
-                )}
-                onClick={() => setActiveSection("education")}
-              >
-                Education
-              </motion.button>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={cn(
-                  "px-4 py-2 rounded-md transition-colors",
-                  activeSection === "achievements"
-                    ? "bg-teal-500 text-white"
-                    : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300",
-                )}
-                onClick={() => setActiveSection("achievements")}
-              >
-                Achievements
-              </motion.button>
+            <div className="flex flex-wrap justify-center gap-4">
+              {(
+                [
+                  ["work", "Work"],
+                  ["education", "Education"],
+                  ["achievements", "Achievements"],
+                ] as const
+              ).map(([id, label]) => (
+                <motion.button
+                  key={id}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={cn(
+                    "px-4 py-2 rounded-md transition-colors",
+                    activeSection === id
+                      ? "bg-teal-500 text-white"
+                      : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300",
+                  )}
+                  onClick={() => setActiveSection(id)}
+                >
+                  {label}
+                </motion.button>
+              ))}
             </div>
           </div>
 
@@ -170,45 +231,8 @@ export default function Experience() {
             </motion.div>
           )}
 
-          {activeSection === "achievements" && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="space-y-8"
-            >
-              {achievements.map((achievement, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md"
-                >
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-                    {achievement.title}
-                    {achievement.organization && (
-                      <span className="text-teal-500 dark:text-teal-400"> @ {achievement.organization}</span>
-                    )}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 mb-4">{achievement.date}</p>
-                  <ul className="space-y-3">
-                    {achievement.description.map((item, idx) => (
-                      <motion.li
-                        key={idx}
-                        className="flex text-gray-700 dark:text-gray-300"
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.3, delay: idx * 0.1 }}
-                      >
-                        <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span>
-                        <span>{item}</span>
-                      </motion.li>
-                    ))}
-                  </ul>
-                </motion.div>
-              ))}
-            </motion.div>
+          {(activeSection === "work" || activeSection === "achievements") && (
+            <EntryList entries={activeSection === "work" ? work : achievements} />
           )}
         </div>
       </div>
