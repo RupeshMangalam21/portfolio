@@ -11,7 +11,7 @@ export default function FluidBackground() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext("2d")
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })
     if (!ctx) return
 
     let viewW = window.innerWidth
@@ -32,7 +32,7 @@ export default function FluidBackground() {
       const off = document.createElement("canvas")
       off.width = WIDTH
       off.height = HEIGHT
-      const octx = off.getContext("2d")
+      const octx = off.getContext("2d", { willReadFrequently: true })
       if (!octx) return
       octx.fillStyle = "#fff"
       octx.font = "bold 80px serif"

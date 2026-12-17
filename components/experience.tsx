@@ -47,7 +47,7 @@ const work: Entry[] = [
     date: "July 2025 – Present",
     description: [
       "Owned quality from design through execution on client projects across AI and Salesforce, automotive, retail, HRMS, and non-profit work.",
-      "Leading SQE360, a workforce-management HRMS, from architecture through development and testing. Full-stack TypeScript, Next.js, and Prisma, with third-party integrations, using Cursor and GitHub Copilot.",
+      "Worked on 360° HRMS, a workforce-management system, from architecture through development and testing. Full-stack TypeScript, Next.js, and Prisma, with third-party integrations, using Cursor and GitHub Copilot.",
       "Tested Salesforce Agentforce Studio chat and voice agents for Bennett & Porter and the Points of Light Foundation, covering intent recognition, conversation flow, response quality, and fallback.",
       "Validated REST and SOAP integrations through MuleSoft Anypoint.",
       "Ford: Playwright in Java, including parallel async runs.",

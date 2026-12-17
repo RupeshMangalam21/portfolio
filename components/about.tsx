@@ -61,7 +61,7 @@ export default function About() {
 
           <motion.div variants={container} initial="hidden" animate={inView ? "visible" : "hidden"}>
             <motion.p variants={item} className="text-gray-700 dark:text-gray-300 mb-6">
-              I'm a software engineer in Chandigarh with a year of client-facing experience. I lead SQE360, a full-stack HRMS, from architecture through testing, and I use Cursor and GitHub Copilot in that work.
+              I'm a software engineer in Chandigarh with a year of client-facing experience. I build full-stack web products and AI agent workflows end to end, and I use Cursor and GitHub Copilot in that work.
             </motion.p>
             <motion.p variants={item} className="text-gray-700 dark:text-gray-300 mb-6">
               I test AI chat and voice agents on Salesforce Agentforce, and I build agent orchestration, real-time systems, and full-stack products in Python, TypeScript, Next.js, and Java.

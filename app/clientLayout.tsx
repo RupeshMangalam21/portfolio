@@ -29,8 +29,8 @@ export default function ClientLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <title>Rupesh Mangalam | Software Engineer</title>
-        <meta name="description" content="Software engineer in Chandigarh building full-stack products and testing AI chat and voice agents." />
-        <link rel="icon" href="/favicon.ico" />
+        <meta name="description" content="Software engineer in Chandigarh building full-stack web products and AI agent workflows, from consumer apps and real-time systems to automated validation." />
+        <link rel="icon" href="/logo.png" />
       </head>
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

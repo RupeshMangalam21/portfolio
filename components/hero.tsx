@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowDown, FileDown } from "lucide-react"
 import Link from "next/link"
 import FluidBackground from "./FluidBackground"
+import ProjectKeychain from "./project-keychain"
 
 export default function Hero() {
   const container = {
@@ -21,7 +22,7 @@ export default function Hero() {
   }
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-x-hidden">
       {/* Fluid background */}
       <FluidBackground />
 
@@ -37,9 +38,12 @@ export default function Hero() {
           <motion.h2 variants={item} className="text-2xl md:text-4xl lg:text-5xl font-semibold text-gray-600 dark:text-gray-300 mb-6">
             Software Engineer
           </motion.h2>
-          <motion.p variants={item} className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400 text-lg mb-8">
-            Software engineer in Chandigarh, India. I lead a full-stack HRMS from architecture to testing, and I test AI chat and voice agents.
+          <motion.p variants={item} className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400 text-lg mb-6">
+            I build full-stack web products and AI agent workflows end to end. Product craft with a quality-first mindset, across TypeScript, Next.js, Python, and Java, from consumer apps and real-time systems to automated validation.
           </motion.p>
+          <motion.div variants={item} className="mb-6">
+            <ProjectKeychain />
+          </motion.div>
           <motion.div variants={item} className="flex justify-center space-x-4 mb-8">
           <Button asChild className="bg-teal-500 hover:bg-teal-600 text-white">
             <Link href="#projects">View My Work</Link>

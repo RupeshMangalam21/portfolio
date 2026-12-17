@@ -7,7 +7,7 @@ import Contact from "@/components/contact"
 
 export const metadata: Metadata = {
   title: "Rupesh Mangalam | Software Engineer",
-  description: "Software engineer in Chandigarh building full-stack products and testing AI chat and voice agents.",
+  description: "Software engineer in Chandigarh building full-stack web products and AI agent workflows, from consumer apps and real-time systems to automated validation.",
 }
 
 export default function Home() {
