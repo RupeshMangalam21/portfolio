@@ -6,12 +6,26 @@ import { useTheme } from "next-themes"
 import * as THREE from "three"
 import { projects } from "@/lib/projects"
 
+type Origin = { x: number; y: number }
+
 type Api = {
   nx: number
   ny: number
   hover: number | null
   pressedAt: number[]
   anchors: THREE.Vector3[]
+  calm: boolean
+}
+
+const CASE_W = 3.2
+const CASE_D = 2.4
+const BACK_H = 0.72
+const FRONT_H = 0.16
+const motionState = { calm: false }
+
+function deckY(z: number) {
+  const t = THREE.MathUtils.clamp((z + CASE_D / 2) / CASE_D, 0, 1)
+  return BACK_H * (1 - t) + FRONT_H * t
 }
 
 const SLOTS = [
@@ -104,10 +118,10 @@ function Liquid({
 }) {
   const material = useRef<THREE.MeshPhysicalMaterial>(null)
   useFrame(({ clock }) => {
-    if (!material.current) return
-    const wave = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 0.7 + shimmer)
-    material.current.envMapIntensity = 2.35 + wave * 0.25
-    material.current.roughness = 0.045 + (1 - wave) * 0.04
+    if (!material.current || motionState.calm) return
+    const wave = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 0.85 + shimmer)
+    material.current.envMapIntensity = 2.3 + wave * 0.3
+    material.current.roughness = 0.04 + (1 - wave) * 0.045
   })
   return (
     <meshPhysicalMaterial
@@ -134,8 +148,8 @@ const heartGeometry = new THREE.ExtrudeGeometry(heartShape(), {
 function Emblem({ index }: { index: number }) {
   if (index === 0) {
     return (
-      <group position={[0, 0.4, 0]}>
-        <mesh>
+      <group position={[0, 0.5, 0]}>
+        <mesh raycast={() => null}>
           <sphereGeometry args={[0.085, 28, 28]} />
           <Liquid color="#e23b32" shimmer={0.2} />
         </mesh>
@@ -148,8 +162,8 @@ function Emblem({ index }: { index: number }) {
   }
   if (index === 1) {
     return (
-      <group position={[0, 0.4, 0]}>
-        <mesh>
+      <group position={[0, 0.5, 0]}>
+        <mesh raycast={() => null}>
           <sphereGeometry args={[0.07, 24, 24]} />
           <Liquid color="#e8eef6" shimmer={0.4} />
         </mesh>
@@ -166,8 +180,8 @@ function Emblem({ index }: { index: number }) {
   }
   if (index === 2) {
     return (
-      <group position={[0, 0.4, 0]}>
-        <mesh geometry={heartGeometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+      <group position={[0, 0.5, 0]}>
+        <mesh geometry={heartGeometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} raycast={() => null}>
           <Liquid color="#14b8a6" shimmer={0.6} />
         </mesh>
         <mesh position={[0, 0.055, 0.01]}>
@@ -183,8 +197,8 @@ function Emblem({ index }: { index: number }) {
   }
   if (index === 3) {
     return (
-      <group position={[0, 0.4, 0]}>
-        <mesh position={[0, 0.01, 0]}>
+      <group position={[0, 0.5, 0]}>
+        <mesh position={[0, 0.01, 0]} raycast={() => null}>
           <boxGeometry args={[0.16, 0.035, 0.07]} />
           <meshPhysicalMaterial color="#1a2428" metalness={0.96} roughness={0.12} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.3} emissive="#0f766e" emissiveIntensity={0.35} />
         </mesh>
@@ -201,7 +215,7 @@ function Emblem({ index }: { index: number }) {
   }
   if (index === 4) {
     return (
-      <group position={[0, 0.42, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <group position={[0, 0.52, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         {[
           [-0.04, -0.04],
           [0.04, -0.04],
@@ -225,7 +239,7 @@ function Emblem({ index }: { index: number }) {
     )
   }
   return (
-    <group position={[0, 0.39, 0]}>
+    <group position={[0, 0.5, 0]}>
       {[0, 1, 2].map((layer) => (
         <mesh key={layer} position={[0.012 * layer, 0.028 * layer, -0.012 * layer]}>
           <boxGeometry args={[0.2 - layer * 0.03, 0.028, 0.11 - layer * 0.012]} />
@@ -238,6 +252,28 @@ function Emblem({ index }: { index: number }) {
 
 const CAP_COLORS = ["#f4f7fb", "#f7fafc", "#eef3f8", "#c5ced8", "#f3f0e8", "#f5f8fb"]
 
+function useCapParts(width: number, depth: number) {
+  return useMemo(() => {
+    const skirt = new THREE.ExtrudeGeometry(roundedRect(width, depth, 0.1), {
+      depth: 0.07,
+      bevelEnabled: true,
+      bevelThickness: 0.02,
+      bevelSize: 0.028,
+      bevelSegments: 3,
+      curveSegments: 8,
+    })
+    const tower = new THREE.ExtrudeGeometry(roundedRect(width * 0.82, depth * 0.82, 0.12), {
+      depth: 0.26,
+      bevelEnabled: true,
+      bevelThickness: 0.055,
+      bevelSize: 0.05,
+      bevelSegments: 5,
+      curveSegments: 10,
+    })
+    return { skirt, tower }
+  }, [width, depth])
+}
+
 function Keycap({
   index,
   api,
@@ -245,47 +281,89 @@ function Keycap({
 }: {
   index: number
   api: MutableRefObject<Api>
-  onSelect: (index: number) => void
+  onSelect: (index: number, origin: Origin) => void
 }) {
   const group = useRef<THREE.Group>(null)
+  const emblem = useRef<THREE.Group>(null)
+  const glow = useRef<THREE.MeshStandardMaterial>(null)
   const hover = useRef(false)
+  useEffect(() => {
+    emblem.current?.traverse((obj) => {
+      const mesh = obj as THREE.Mesh
+      if (mesh.isMesh) mesh.raycast = () => null
+    })
+  }, [])
   const [x, z] = SLOTS[index]
-  const shell = useMemo(
-    () =>
-      new THREE.ExtrudeGeometry(roundedRect(0.48, 0.48, 0.1), {
-        depth: 0.2,
-        bevelEnabled: true,
-        bevelThickness: 0.045,
-        bevelSize: 0.04,
-        bevelSegments: 5,
-        curveSegments: 10,
-      }),
-    [],
-  )
+  const { skirt, tower } = useCapParts(0.5, 0.5)
+  const { gl } = useThree()
 
-  useFrame((_, delta) => {
+  const press = (event: { clientX: number; clientY: number; stopPropagation: () => void }) => {
+    event.stopPropagation()
+    const rect = gl.domElement.getBoundingClientRect()
+    const origin = {
+      x: (event.clientX - rect.left) / rect.width,
+      y: (event.clientY - rect.top) / rect.height,
+    }
+    api.current.pressedAt[index] = performance.now()
+    const delay = api.current.calm ? 20 : 50
+    window.setTimeout(() => onSelect(index, origin), delay)
+  }
+
+  useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.033)
     const node = group.current
     if (!node) return
+    const calm = api.current.calm
     const elapsed = (performance.now() - (api.current.pressedAt[index] || 0)) / 1000
-    let target = hover.current ? 0.045 : 0
-    if (elapsed >= 0 && elapsed < 0.09) target = -0.1
-    else if (elapsed < 0.22) target = 0.03
-    node.position.y = THREE.MathUtils.damp(node.position.y, target, 16, dt)
-    node.rotation.x = THREE.MathUtils.damp(node.rotation.x, hover.current ? -0.12 : 0, 8, dt)
+    const idle = calm ? 0 : Math.sin(clock.elapsedTime * 1.7 + index * 0.75) * 0.012
+    let target = idle + (hover.current && !calm ? 0.075 : 0)
+    if (elapsed >= 0 && elapsed < 0.08) target = -0.16
+    else if (elapsed < 0.2) target = calm ? 0 : 0.04
+    node.position.y = THREE.MathUtils.damp(node.position.y, target, elapsed < 0.08 ? 26 : 8, dt)
+    node.rotation.x = THREE.MathUtils.damp(node.rotation.x, hover.current && !calm ? -0.16 : idle * 0.6, 8, dt)
+    node.rotation.z = THREE.MathUtils.damp(node.rotation.z, hover.current && !calm ? 0.05 : 0, 8, dt)
+    if (glow.current) {
+      glow.current.emissiveIntensity = THREE.MathUtils.damp(glow.current.emissiveIntensity, hover.current && !calm ? 2.2 : 0, 10, dt)
+    }
     node.getWorldPosition(api.current.anchors[index])
   })
 
   return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.05, 0]}>
-        <cylinderGeometry args={[0.07, 0.08, 0.08, 16]} />
-        <meshStandardMaterial color="#1f242b" metalness={0.7} roughness={0.35} />
+    <group
+      position={[x, deckY(z) + 0.02, z]}
+      rotation={[-0.14, 0, 0]}
+      onPointerOver={(event) => {
+        event.stopPropagation()
+        hover.current = true
+        api.current.hover = index
+        document.body.style.cursor = "pointer"
+      }}
+      onPointerOut={() => {
+        hover.current = false
+        if (api.current.hover === index) api.current.hover = null
+        document.body.style.cursor = ""
+      }}
+      onClick={press}
+    >
+      <mesh position={[0, 0.045, 0]}>
+        <boxGeometry args={[0.34, 0.07, 0.34]} />
+        <meshStandardMaterial color="#12161c" metalness={0.45} roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.09, 0]}>
+        <cylinderGeometry args={[0.055, 0.07, 0.07, 16]} />
+        <meshStandardMaterial color="#1b2128" metalness={0.7} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.2, 0.25, 24]} />
+        <meshStandardMaterial ref={glow} color="#d7dee8" emissive="#f8fafc" emissiveIntensity={0} metalness={0.4} roughness={0.35} transparent opacity={0.9} />
       </mesh>
       <group ref={group}>
+        <mesh geometry={skirt} position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <Liquid color={CAP_COLORS[index]} shimmer={index * 0.55} />
+        </mesh>
         <mesh
-          geometry={shell}
-          position={[0, 0.08, 0]}
+          geometry={tower}
+          position={[0, 0.15, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
           onPointerOver={(event) => {
             event.stopPropagation()
@@ -298,86 +376,178 @@ function Keycap({
             if (api.current.hover === index) api.current.hover = null
             document.body.style.cursor = ""
           }}
-          onClick={(event) => {
-            event.stopPropagation()
-            api.current.pressedAt[index] = performance.now()
-            window.setTimeout(() => onSelect(index), 180)
-          }}
+          onClick={press}
         >
-          <Liquid color={CAP_COLORS[index]} shimmer={index * 0.4} />
+          <Liquid color={CAP_COLORS[index]} shimmer={index * 0.55 + 0.4} />
         </mesh>
-        <Emblem index={index} />
+        <mesh position={[0, 0.46, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.15, 0.02, 10, 28]} />
+          <Liquid color={CAP_COLORS[index]} shimmer={index + 0.2} />
+        </mesh>
+        <group ref={emblem}>
+          <Emblem index={index} />
+        </group>
+        <mesh
+          position={[0, 0.28, 0]}
+          userData={{ hit: true }}
+          onPointerOver={(event) => {
+            event.stopPropagation()
+            hover.current = true
+            api.current.hover = index
+            document.body.style.cursor = "pointer"
+          }}
+          onPointerOut={() => {
+            hover.current = false
+            if (api.current.hover === index) api.current.hover = null
+            document.body.style.cursor = ""
+          }}
+          onClick={press}
+        >
+          <boxGeometry args={[0.5, 0.42, 0.5]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
       </group>
     </group>
   )
 }
 
-function Macropad({ api, onSelect, dark }: { api: MutableRefObject<Api>; onSelect: (index: number) => void; dark: boolean }) {
+function Macropad({ api, onSelect, dark }: { api: MutableRefObject<Api>; onSelect: (index: number, origin: Origin) => void; dark: boolean }) {
   const board = useRef<THREE.Group>(null)
-  const chassis = useMemo(
+  const float = useRef<THREE.Group>(null)
+  const led = useRef<THREE.MeshStandardMaterial>(null)
+  const chassis = useMemo(() => {
+    const geo = new THREE.ExtrudeGeometry(roundedRect(CASE_W, CASE_D, 0.24), {
+      depth: BACK_H,
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.055,
+      bevelSegments: 4,
+      curveSegments: 12,
+    })
+    geo.rotateX(-Math.PI / 2)
+    const pos = geo.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i)
+      const z = pos.getZ(i)
+      pos.setY(i, (y / BACK_H) * deckY(z))
+    }
+    geo.computeVertexNormals()
+    return geo
+  }, [])
+  const plate = useMemo(
     () =>
-      new THREE.ExtrudeGeometry(roundedRect(2.7, 1.58, 0.2), {
-        depth: 0.32,
+      new THREE.ExtrudeGeometry(roundedRect(2.35, 1.55, 0.08), {
+        depth: 0.045,
         bevelEnabled: true,
-        bevelThickness: 0.07,
-        bevelSize: 0.07,
-        bevelSegments: 6,
-        curveSegments: 12,
+        bevelThickness: 0.01,
+        bevelSize: 0.012,
+        bevelSegments: 2,
       }),
     [],
   )
-    const plate = useMemo(() => new THREE.ExtrudeGeometry(roundedRect(2.28, 1.18, 0.08), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 }), [])
+  const bar = useMemo(
+    () =>
+      new THREE.ExtrudeGeometry(roundedRect(1.72, 0.34, 0.12), {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.03,
+        bevelSize: 0.035,
+        bevelSegments: 3,
+        curveSegments: 8,
+      }),
+    [],
+  )
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.033)
-    if (!board.current) return
-    const tiltX = 0.54 + api.current.ny * 0.05
-    const tiltY = -0.34 + api.current.nx * 0.07
-    board.current.rotation.x = THREE.MathUtils.damp(board.current.rotation.x, tiltX, 4, dt)
-    board.current.rotation.y = THREE.MathUtils.damp(board.current.rotation.y, tiltY, 4, dt)
+    if (!board.current || !float.current) return
+    const calm = api.current.calm
+    const t = clock.elapsedTime
+    const tiltX = 0.5 + (calm ? 0 : Math.sin(t * 0.65) * 0.035) + (calm ? 0 : api.current.ny * 0.13)
+    const tiltY = -0.36 + (calm ? 0 : Math.sin(t * 0.42) * 0.045) + (calm ? 0 : api.current.nx * 0.16)
+    const tiltZ = calm ? 0 : Math.sin(t * 0.52) * 0.028
+    const bob = calm ? 0 : Math.sin(t * 0.9) * 0.04
+    board.current.rotation.x = THREE.MathUtils.damp(board.current.rotation.x, tiltX, 2.6, dt)
+    board.current.rotation.y = THREE.MathUtils.damp(board.current.rotation.y, tiltY, 2.6, dt)
+    board.current.rotation.z = THREE.MathUtils.damp(board.current.rotation.z, tiltZ, 2.4, dt)
+    float.current.position.y = THREE.MathUtils.damp(float.current.position.y, bob, 2.2, dt)
+    if (led.current && !calm) led.current.emissiveIntensity = 1.1 + Math.sin(t * 2.4) * 0.45
   })
 
+  const plateZ = -0.05
+  const barZ = 0.9
+  const knobZ = -0.7
+
   return (
-    <group ref={board} rotation={[0.54, -0.34, 0]} scale={0.92}>
-      <mesh geometry={chassis} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]}>
-        <meshPhysicalMaterial
-          color={dark ? "#e4ebf3" : "#3c4652"}
-          metalness={1}
-          roughness={0.045}
-          clearcoat={1}
-          clearcoatRoughness={0.03}
-          envMapIntensity={2.6}
-        />
-      </mesh>
-      <mesh geometry={plate} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <meshStandardMaterial color={dark ? "#1a1e24" : "#14181d"} metalness={0.85} roughness={0.28} />
-      </mesh>
-      {[
-        [-1.15, -0.62],
-        [1.15, -0.62],
-        [-1.15, 0.62],
-        [1.15, 0.62],
-      ].map(([sx, sz]) => (
-        <mesh key={`${sx}-${sz}`} position={[sx, 0.12, sz]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.035, 0.035, 0.02, 12]} />
-          <meshStandardMaterial color="#c5ccd4" metalness={1} roughness={0.25} />
+    <group ref={board} rotation={[0.5, -0.36, 0]} scale={0.8}>
+      <group ref={float}>
+        <mesh geometry={chassis} raycast={() => null}>
+          <meshPhysicalMaterial
+            color={dark ? "#e7eef5" : "#3a4450"}
+            metalness={1}
+            roughness={0.045}
+            clearcoat={1}
+            clearcoatRoughness={0.03}
+            envMapIntensity={2.6}
+          />
         </mesh>
-      ))}
-      <group position={[1.16, 0.2, -0.42]}>
-        <mesh>
-          <cylinderGeometry args={[0.1, 0.11, 0.08, 28]} />
-          <meshPhysicalMaterial color={dark ? "#f2f5f8" : "#d5dde6"} metalness={1} roughness={0.1} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.4} />
+        <mesh geometry={plate} raycast={() => null} rotation={[-Math.PI / 2, 0, 0]} position={[0, deckY(plateZ) - 0.08, plateZ]}>
+          <meshStandardMaterial color={dark ? "#14181d" : "#101418"} metalness={0.8} roughness={0.42} />
         </mesh>
-        {[0, 1, 2, 3].map((ring) => (
-          <mesh key={ring} position={[0, -0.025 + ring * 0.016, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.108, 0.006, 8, 24]} />
-            <meshPhysicalMaterial color="#c5ced8" metalness={1} roughness={0.08} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.3} />
+        {[
+          [-1.38, -0.98],
+          [1.38, -0.98],
+          [-1.38, 0.98],
+          [1.38, 0.98],
+        ].map(([sx, sz]) => (
+          <mesh key={`${sx}-${sz}`} position={[sx, deckY(sz) + 0.015, sz]} rotation={[0, Math.PI / 6, 0]}>
+            <cylinderGeometry args={[0.045, 0.045, 0.03, 6]} />
+            <meshPhysicalMaterial color="#d5dde6" metalness={1} roughness={0.18} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={2.2} />
           </mesh>
         ))}
+        <group position={[1.34, deckY(knobZ) + 0.02, knobZ]}>
+          <mesh>
+            <cylinderGeometry args={[0.1, 0.11, 0.28, 28]} />
+            <meshPhysicalMaterial color={dark ? "#f3f6fa" : "#d5dee8"} metalness={1} roughness={0.08} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.4} />
+          </mesh>
+          {Array.from({ length: 18 }, (_, i) => {
+            const angle = (i / 18) * Math.PI * 2
+            return (
+              <mesh key={i} position={[Math.cos(angle) * 0.112, 0.01, Math.sin(angle) * 0.112]} rotation={[0, -angle, 0]}>
+                <boxGeometry args={[0.016, 0.22, 0.022]} />
+                <meshPhysicalMaterial color="#c5ced8" metalness={1} roughness={0.12} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={2.2} />
+              </mesh>
+            )
+          })}
+          <mesh position={[0, 0.16, 0]}>
+            <cylinderGeometry args={[0.05, 0.1, 0.05, 24]} />
+            <meshPhysicalMaterial color={dark ? "#f7fafc" : "#e6edf4"} metalness={1} roughness={0.06} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.5} />
+          </mesh>
+        </group>
+        <group position={[0, deckY(1.05) + 0.02, 1.05]}>
+          <mesh>
+            <boxGeometry args={[0.72, 0.025, 0.045]} />
+            <meshStandardMaterial color="#0b0e12" metalness={0.6} roughness={0.4} />
+          </mesh>
+          {[-0.22, 0, 0.22].map((x, i) => (
+            <mesh key={x} position={[x, 0.02, 0]}>
+              <capsuleGeometry args={[0.028, 0.04, 4, 8]} />
+              <meshStandardMaterial
+                ref={i === 1 ? led : undefined}
+                color={i === 1 ? "#99f6e4" : "#dbe4ee"}
+                emissive={i === 1 ? "#5eead4" : "#f8fafc"}
+                emissiveIntensity={i === 1 ? 1.4 : 0.35}
+              />
+            </mesh>
+          ))}
+        </group>
+        <mesh geometry={bar} raycast={() => null} position={[0, deckY(barZ) + 0.02, barZ]} rotation={[-Math.PI / 2 - 0.12, 0, 0]}>
+          <Liquid color={dark ? "#f4f7fb" : "#e7eef5"} shimmer={2.4} />
+        </mesh>
+        {SLOTS.map((_, index) => (
+          <Keycap key={index} index={index} api={api} onSelect={onSelect} />
+        ))}
       </group>
-      {SLOTS.map((_, index) => (
-        <Keycap key={index} index={index} api={api} onSelect={onSelect} />
-      ))}
     </group>
   )
 }
@@ -404,7 +574,7 @@ function Label({ api, label }: { api: MutableRefObject<Api>; label: MutableRefOb
   return null
 }
 
-export default function KeyboardScene({ onSelect }: { onSelect: (index: number) => void }) {
+export default function KeyboardScene({ onSelect }: { onSelect: (index: number, origin: Origin) => void }) {
   const { resolvedTheme } = useTheme()
   const dark = resolvedTheme === "dark"
   const api = useRef<Api>({
@@ -413,7 +583,18 @@ export default function KeyboardScene({ onSelect }: { onSelect: (index: number) 
     hover: null,
     pressedAt: SLOTS.map(() => 0),
     anchors: SLOTS.map(() => new THREE.Vector3()),
+    calm: false,
   })
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const apply = () => {
+      api.current.calm = mq.matches
+      motionState.calm = mq.matches
+    }
+    apply()
+    mq.addEventListener("change", apply)
+    return () => mq.removeEventListener("change", apply)
+  }, [])
   const label = useRef<HTMLDivElement>(null)
 
   return (
@@ -432,12 +613,12 @@ export default function KeyboardScene({ onSelect }: { onSelect: (index: number) 
       }}
     >
       <Canvas
-        camera={{ position: [0.28, 1.62, 5.25], fov: 24 }}
+        camera={{ position: [0.35, 1.72, 6.05], fov: 24 }}
         dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         onCreated={({ gl, camera }) => {
           gl.setClearColor(0x000000, 0)
-          camera.lookAt(0, 0.02, 0)
+          camera.lookAt(0, 0.08, 0)
         }}
       >
         <CameraRig />
@@ -446,6 +627,7 @@ export default function KeyboardScene({ onSelect }: { onSelect: (index: number) 
         <directionalLight position={[2.2, 6.5, 2.4]} intensity={dark ? 3.4 : 2.8} color="#ffffff" />
         <directionalLight position={[-4.5, 3.2, 1.2]} intensity={1.6} color="#e7eef8" />
         <directionalLight position={[1.2, 2.4, -4]} intensity={0.9} color="#9eb4d4" />
+        <SweepLight api={api} />
         <Macropad api={api} onSelect={onSelect} dark={dark} />
         <ContactShadow />
         <Label api={api} label={label} />
@@ -462,14 +644,29 @@ function CameraRig() {
   const { camera, size } = useThree()
   useEffect(() => {
     const narrow = size.width < 520
-    camera.position.set(narrow ? 0.12 : 0.32, narrow ? 1.48 : 1.58, narrow ? 6.15 : 5.2)
+    camera.position.set(narrow ? 0.16 : 0.36, narrow ? 1.55 : 1.68, narrow ? 7.05 : 6.05)
     if (camera instanceof THREE.PerspectiveCamera) {
       camera.fov = narrow ? 26 : 24
       camera.updateProjectionMatrix()
     }
-    camera.lookAt(0, 0.0, 0)
+    camera.lookAt(0, 0.08, 0)
   }, [camera, size])
   return null
+}
+
+function SweepLight({ api }: { api: MutableRefObject<Api> }) {
+  const light = useRef<THREE.SpotLight>(null)
+  useFrame(({ clock }) => {
+    if (!light.current) return
+    if (api.current.calm) {
+      light.current.intensity = 0
+      return
+    }
+    const t = clock.elapsedTime
+    light.current.intensity = 3.2
+    light.current.position.set(Math.sin(t * 0.5) * 1.8, 2.6, 0.4 + Math.cos(t * 0.38) * 0.9)
+  })
+  return <spotLight ref={light} angle={0.55} penumbra={0.8} intensity={3} color="#ffffff" distance={9} />
 }
 
 function Studio({ dark }: { dark: boolean }) {
