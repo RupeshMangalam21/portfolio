@@ -9,7 +9,7 @@ import { projects } from "@/lib/projects"
 
 const KeychainScene = dynamic(() => import("./keychain-scene"), {
   ssr: false,
-  loading: () => <div className="h-72 w-full md:h-96" aria-hidden />,
+  loading: () => <div className="h-64 w-full sm:h-72 md:h-80" aria-hidden />,
 })
 
 const charmColors = ["#e23b32", "#2563eb", "#e11d48", "#111827", "#115e59", "#1d4ed8"]
@@ -90,8 +90,8 @@ function Showcase({
       className="mx-auto w-full max-w-3xl overflow-hidden rounded-lg border border-gray-200 bg-white text-left shadow-lg dark:border-gray-700 dark:bg-gray-900"
     >
       <div className="grid md:grid-cols-2">
-        <img src={project.image} alt={project.title} className="h-48 w-full object-cover md:h-full" />
-        <div className="p-5">
+        <img src={project.image} alt={project.title} className="aspect-[16/10] w-full object-cover md:aspect-auto md:h-full md:min-h-56" />
+        <div className="p-4 sm:p-5">
           <div className="mb-2 flex items-start justify-between gap-3">
             <h3 className="text-xl font-bold text-gray-900 dark:text-white">{project.title}</h3>
             {project.status && (
@@ -191,7 +191,7 @@ export default function ProjectKeychain() {
         </div>
       ) : (
         selected === null && (
-          <div className={graphics === "pending" ? "h-72 md:h-96" : undefined}>
+          <div className={graphics === "pending" ? "h-64 sm:h-72 md:h-80" : undefined}>
             {graphics === "flat" && <FlatCharms onSelect={setSelected} />}
           </div>
         )

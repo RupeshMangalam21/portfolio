@@ -102,9 +102,9 @@ export default function About() {
                 "Docker / Git",
                 "GitHub Actions / CI/CD",
               ].map((skill) => (
-                <li key={skill} className="flex items-start">
-                  <span className="text-teal-500 dark:text-teal-400 mr-2">▹</span>
-                  <span>{skill}</span>
+                <li key={skill} className="flex min-w-0 items-start">
+                  <span className="mr-2 text-teal-500 dark:text-teal-400">▹</span>
+                  <span className="min-w-0 break-words">{skill}</span>
                 </li>
               ))}
             </motion.ul>

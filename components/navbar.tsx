@@ -81,7 +81,7 @@ export default function Navbar() {
                 <Link
                   href={item.href}
                   className={cn(
-                    "text-gray-700 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 transition-colors",
+                    "inline-flex min-h-11 items-center text-gray-700 transition-colors hover:text-teal-500 dark:text-gray-300 dark:hover:text-teal-400",
                     pathname === item.href && "text-teal-500 dark:text-teal-400",
                   )}
                 >
@@ -99,7 +99,7 @@ export default function Navbar() {
             <ThemeToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="text-gray-700 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400"
+              className="inline-flex h-11 w-11 items-center justify-center text-gray-700 hover:text-teal-500 dark:text-gray-300 dark:hover:text-teal-400"
               aria-label="Toggle menu"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -123,7 +123,7 @@ export default function Navbar() {
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  "block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100 dark:hover:bg-gray-800",
+                  "flex min-h-11 items-center rounded-md px-3 text-base font-medium hover:bg-gray-100 dark:hover:bg-gray-800",
                   pathname === item.href ? "text-teal-500 dark:text-teal-400" : "text-gray-700 dark:text-gray-300",
                 )}
                 onClick={() => setIsOpen(false)}

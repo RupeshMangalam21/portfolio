@@ -104,11 +104,11 @@ export default function Contact() {
               </div>
             </motion.div>
 
-            <motion.div variants={item} className="flex space-x-4 mt-8">
-              <a href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400 transition-colors" aria-label="GitHub">
+            <motion.div variants={item} className="mt-8 flex gap-2">
+              <a href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-11 items-center justify-center text-gray-600 transition-colors hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400" aria-label="GitHub">
                 <Github className="w-6 h-6" />
               </a>
-              <a href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400 transition-colors" aria-label="LinkedIn">
+              <a href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-11 items-center justify-center text-gray-600 transition-colors hover:text-teal-500 dark:text-gray-400 dark:hover:text-teal-400" aria-label="LinkedIn">
                 <Linkedin className="w-6 h-6" />
               </a>
             </motion.div>

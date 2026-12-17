@@ -10,10 +10,10 @@ import ProjectKeychain from "./project-keychain"
 
 export default function Hero() {
   const container = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.2, delayChildren: 0.3 },
+      transition: { staggerChildren: 0.12, delayChildren: 0.05 },
     },
   }
   const item = {
@@ -22,7 +22,7 @@ export default function Hero() {
   }
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-x-hidden">
+    <section id="home" className="relative flex min-h-screen items-center justify-center overflow-x-hidden px-0 pb-10 pt-20">
       {/* Fluid background */}
       <FluidBackground />
 
@@ -41,18 +41,18 @@ export default function Hero() {
           <motion.p variants={item} className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400 text-lg mb-6">
             I build full-stack web products and AI agent workflows end to end. Product craft with a quality-first mindset, across TypeScript, Next.js, Python, and Java, from consumer apps and real-time systems to automated validation.
           </motion.p>
-          <motion.div variants={item} className="mb-6">
+          <div className="mb-4">
             <ProjectKeychain />
-          </motion.div>
-          <motion.div variants={item} className="flex justify-center space-x-4 mb-8">
-          <Button asChild className="bg-teal-500 hover:bg-teal-600 text-white">
+          </div>
+          <motion.div variants={item} className="mb-6 flex flex-wrap justify-center gap-3">
+          <Button asChild className="h-11 bg-teal-500 text-white hover:bg-teal-600">
             <Link href="#projects">View My Work</Link>
           </Button>
 
           <Button
             asChild
             variant="outline"
-            className="border-teal-500 text-teal-500 hover:bg-teal-50 dark:border-teal-400 dark:text-teal-400 dark:hover:bg-gray-800"
+            className="h-11 border-teal-500 text-teal-500 hover:bg-teal-50 dark:border-teal-400 dark:text-teal-400 dark:hover:bg-gray-800"
           >
             <a
               href="/Rupesh_Mangalam_Resume.pdf"
