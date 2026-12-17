@@ -15,12 +15,12 @@ type Api = {
 }
 
 const SLOTS = [
-  [-0.62, -0.34],
-  [0, -0.34],
-  [0.62, -0.34],
-  [-0.62, 0.34],
-  [0, 0.34],
-  [0.62, 0.34],
+  [-0.7, -0.28],
+  [0, -0.28],
+  [0.7, -0.28],
+  [-0.7, 0.28],
+  [0, 0.28],
+  [0.7, 0.28],
 ]
 
 function roundedRect(w: number, h: number, r: number) {
@@ -41,11 +41,11 @@ function roundedRect(w: number, h: number, r: number) {
 
 function heartShape() {
   const shape = new THREE.Shape()
-  shape.moveTo(0, 0.12)
-  shape.bezierCurveTo(-0.02, 0.22, -0.16, 0.24, -0.2, 0.12)
-  shape.bezierCurveTo(-0.28, -0.02, -0.08, -0.12, 0, -0.22)
-  shape.bezierCurveTo(0.08, -0.12, 0.28, -0.02, 0.2, 0.12)
-  shape.bezierCurveTo(0.16, 0.24, 0.02, 0.22, 0, 0.12)
+  shape.moveTo(0, 0.07)
+  shape.bezierCurveTo(-0.01, 0.13, -0.09, 0.14, -0.11, 0.07)
+  shape.bezierCurveTo(-0.15, -0.01, -0.045, -0.07, 0, -0.13)
+  shape.bezierCurveTo(0.045, -0.07, 0.15, -0.01, 0.11, 0.07)
+  shape.bezierCurveTo(0.09, 0.14, 0.01, 0.13, 0, 0.07)
   return shape
 }
 
@@ -54,25 +54,42 @@ function useStudio(dark: boolean) {
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl)
     const studio = new THREE.Scene()
-    studio.background = new THREE.Color(dark ? "#8b939c" : "#9aa3ad")
+    studio.background = new THREE.Color("#07090d")
     const strip = (w: number, h: number, x: number, y: number, z: number, rot: [number, number, number], color: string) => {
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color }))
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }),
+      )
       mesh.position.set(x, y, z)
       mesh.rotation.set(rot[0], rot[1], rot[2])
       studio.add(mesh)
     }
-    strip(10, 6, 0, 4.5, 0, [Math.PI / 2, 0, 0], "#ffffff")
-    strip(8, 0.7, 0, 2.2, 2.4, [-0.9, 0, 0.2], "#ffffff")
-    strip(0.45, 6, -3.4, 1.2, 0, [0, 0.8, 0], "#ffffff")
-    strip(0.35, 5, 3.1, 1.4, -0.2, [0, -0.7, 0], "#f7f7f7")
-    strip(8, 5, 0, -1.5, -1, [1.2, 0, 0], "#101216")
-    const env = pmrem.fromScene(studio, 0.02).texture
+    strip(10, 6, 0, 5.4, 0, [Math.PI / 2, 0, 0], "#ffffff")
+    strip(8, 4.5, -1.2, 4.2, 1.6, [1.05, 0.2, 0], "#f4f7fb")
+    strip(7, 3.2, 1.4, 3.6, -1.2, [1.15, -0.15, 0], "#e7eef8")
+    strip(8, 0.22, 0, 4.8, 0.2, [1.2, 0, 0], "#05070c")
+    strip(7.2, 0.16, 0.3, 3.9, -0.85, [1.1, 0.1, 0], "#0a0d12")
+    strip(6.4, 0.28, -0.4, 3.3, 1.35, [1.0, -0.05, 0], "#030508")
+    strip(3.2, 5.5, -4.2, 1.4, 0, [0, Math.PI / 2, 0], "#ffffff")
+    strip(0.35, 5, -3.3, 1.8, 1.2, [0, 1.05, 0], "#05070c")
+    strip(2.8, 5, 4.1, 1.5, 0.3, [0, -Math.PI / 2, 0], "#f7fbff")
+    strip(0.28, 4.2, 3.2, 2, -0.6, [0, -1.1, 0], "#07090d")
+    strip(6, 2.4, 0, 0.2, -3.6, [2.2, 0, 0], "#05060a")
+    const env = pmrem.fromScene(studio, 0).texture
     scene.environment = env
+    scene.environmentIntensity = dark ? 1.45 : 1.3
     gl.toneMapping = THREE.ACESFilmicToneMapping
-    gl.toneMappingExposure = dark ? 1.28 : 1.12
+    gl.toneMappingExposure = dark ? 1.22 : 1.05
     return () => {
       env.dispose()
       pmrem.dispose()
+      studio.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry.dispose()
+          const material = obj.material
+          if (!Array.isArray(material)) material.dispose()
+        }
+      })
     }
   }, [dark, gl, scene])
   return null
@@ -88,21 +105,20 @@ function Liquid({
   const material = useRef<THREE.MeshPhysicalMaterial>(null)
   useFrame(({ clock }) => {
     if (!material.current) return
-    const wave = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 0.85 + shimmer)
-    material.current.envMapIntensity = 1.65 + wave * 0.4
-    material.current.roughness = 0.07 + wave * 0.04
+    const wave = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 0.7 + shimmer)
+    material.current.envMapIntensity = 2.35 + wave * 0.25
+    material.current.roughness = 0.045 + (1 - wave) * 0.04
   })
   return (
     <meshPhysicalMaterial
       ref={material}
       color={color}
       metalness={1}
-      roughness={0.09}
+      roughness={0.05}
       clearcoat={1}
-      clearcoatRoughness={0.04}
-      envMapIntensity={1.9}
-      iridescence={0.22}
-      iridescenceIOR={1.35}
+      clearcoatRoughness={0.035}
+      envMapIntensity={2.55}
+      reflectivity={1}
     />
   )
 }
@@ -118,13 +134,13 @@ const heartGeometry = new THREE.ExtrudeGeometry(heartShape(), {
 function Emblem({ index }: { index: number }) {
   if (index === 0) {
     return (
-      <group position={[0, 0.38, 0]}>
+      <group position={[0, 0.4, 0]}>
         <mesh>
-          <sphereGeometry args={[0.11, 24, 24]} />
+          <sphereGeometry args={[0.085, 28, 28]} />
           <Liquid color="#e23b32" shimmer={0.2} />
         </mesh>
-        <mesh position={[0.04, 0.1, 0]} rotation={[0.3, 0, 0.4]}>
-          <sphereGeometry args={[0.035, 12, 12]} />
+        <mesh position={[0.03, 0.07, -0.01]} scale={[1, 0.45, 0.7]}>
+          <sphereGeometry args={[0.04, 12, 12]} />
           <Liquid color="#3d8f4a" shimmer={1} />
         </mesh>
       </group>
@@ -132,30 +148,34 @@ function Emblem({ index }: { index: number }) {
   }
   if (index === 1) {
     return (
-      <group position={[0, 0.38, 0]}>
+      <group position={[0, 0.4, 0]}>
         <mesh>
-          <sphereGeometry args={[0.08, 20, 20]} />
-          <Liquid color="#dbe7f5" shimmer={0.4} />
+          <sphereGeometry args={[0.07, 24, 24]} />
+          <Liquid color="#e8eef6" shimmer={0.4} />
         </mesh>
-        <mesh rotation={[Math.PI / 2.4, 0.4, 0]}>
-          <torusGeometry args={[0.12, 0.012, 10, 28]} />
+        <mesh rotation={[Math.PI / 2.2, 0.45, 0.15]}>
+          <torusGeometry args={[0.105, 0.014, 14, 36]} />
           <Liquid color="#f8fafc" shimmer={1.2} />
+        </mesh>
+        <mesh rotation={[0.4, 0.2, 0.8]}>
+          <torusGeometry args={[0.078, 0.008, 10, 28]} />
+          <Liquid color="#dbe7f5" shimmer={1.8} />
         </mesh>
       </group>
     )
   }
   if (index === 2) {
     return (
-      <group position={[0, 0.38, 0]}>
-        <mesh geometry={heartGeometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0.08]}>
+      <group position={[0, 0.4, 0]}>
+        <mesh geometry={heartGeometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
           <Liquid color="#14b8a6" shimmer={0.6} />
         </mesh>
-        <mesh position={[0, 0.03, 0]}>
-          <boxGeometry args={[0.04, 0.05, 0.14]} />
+        <mesh position={[0, 0.055, 0.01]}>
+          <boxGeometry args={[0.03, 0.028, 0.12]} />
           <Liquid color="#f8fafc" shimmer={2} />
         </mesh>
-        <mesh position={[0, 0.03, 0]}>
-          <boxGeometry args={[0.12, 0.05, 0.04]} />
+        <mesh position={[0, 0.055, 0.012]}>
+          <boxGeometry args={[0.1, 0.028, 0.03]} />
           <Liquid color="#f8fafc" shimmer={2.2} />
         </mesh>
       </group>
@@ -163,49 +183,60 @@ function Emblem({ index }: { index: number }) {
   }
   if (index === 3) {
     return (
-      <group position={[0, 0.38, 0]}>
-        <mesh>
-          <boxGeometry args={[0.2, 0.05, 0.08]} />
-          <meshStandardMaterial color="#042f2e" metalness={0.6} roughness={0.25} emissive="#14b8a6" emissiveIntensity={0.7} />
+      <group position={[0, 0.4, 0]}>
+        <mesh position={[0, 0.01, 0]}>
+          <boxGeometry args={[0.16, 0.035, 0.07]} />
+          <meshPhysicalMaterial color="#1a2428" metalness={0.96} roughness={0.12} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.3} emissive="#0f766e" emissiveIntensity={0.35} />
         </mesh>
-        <mesh position={[-0.05, 0.04, 0.02]}>
-          <sphereGeometry args={[0.028, 14, 14]} />
-          <meshStandardMaterial color="#ccfbf1" emissive="#5eead4" emissiveIntensity={2.6} toneMapped={false} />
+        <mesh position={[-0.04, 0.04, 0.02]}>
+          <sphereGeometry args={[0.022, 16, 16]} />
+          <meshStandardMaterial color="#ccfbf1" emissive="#5eead4" emissiveIntensity={3} toneMapped={false} />
         </mesh>
-        <mesh position={[0.05, 0.04, 0.02]}>
-          <sphereGeometry args={[0.028, 14, 14]} />
-          <meshStandardMaterial color="#ccfbf1" emissive="#5eead4" emissiveIntensity={2.6} toneMapped={false} />
+        <mesh position={[0.04, 0.04, 0.02]}>
+          <sphereGeometry args={[0.022, 16, 16]} />
+          <meshStandardMaterial color="#ccfbf1" emissive="#5eead4" emissiveIntensity={3} toneMapped={false} />
         </mesh>
       </group>
     )
   }
   if (index === 4) {
     return (
-      <group position={[0, 0.38, 0]}>
+      <group position={[0, 0.42, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        {[
+          [-0.04, -0.04],
+          [0.04, -0.04],
+          [-0.04, 0.04],
+          [0.04, 0.04],
+        ].map(([x, y]) => (
+          <mesh key={`${x}-${y}`} position={[x, y, 0]}>
+            <torusGeometry args={[0.032, 0.011, 12, 24]} />
+            <Liquid color="#f6c453" shimmer={0.8 + x} />
+          </mesh>
+        ))}
         <mesh>
-          <torusGeometry args={[0.07, 0.018, 10, 24]} />
-          <Liquid color="#f6c453" shimmer={0.8} />
-        </mesh>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <torusGeometry args={[0.07, 0.018, 10, 24]} />
+          <boxGeometry args={[0.05, 0.018, 0.02]} />
           <Liquid color="#f6c453" shimmer={1.1} />
+        </mesh>
+        <mesh>
+          <boxGeometry args={[0.018, 0.05, 0.02]} />
+          <Liquid color="#f6c453" shimmer={1.4} />
         </mesh>
       </group>
     )
   }
   return (
-    <group position={[0, 0.15, 0]}>
+    <group position={[0, 0.39, 0]}>
       {[0, 1, 2].map((layer) => (
-        <mesh key={layer} position={[layer * 0.035, layer * 0.02, layer * 0.03]}>
-          <boxGeometry args={[0.2, 0.035, 0.1]} />
-          <Liquid color={["#1e3a8a", "#2563eb", "#93c5fd"][layer]} shimmer={layer} />
+        <mesh key={layer} position={[0.012 * layer, 0.028 * layer, -0.012 * layer]}>
+          <boxGeometry args={[0.2 - layer * 0.03, 0.028, 0.11 - layer * 0.012]} />
+          <Liquid color={["#1e3a8a", "#2563eb", "#7dd3fc"][layer]} shimmer={layer} />
         </mesh>
       ))}
     </group>
   )
 }
 
-const CAP_COLORS = ["#e8eef4", "#f4f7fb", "#e7edf3", "#8d98a6", "#1c2428", "#d5dde6"]
+const CAP_COLORS = ["#f4f7fb", "#f7fafc", "#eef3f8", "#c5ced8", "#f3f0e8", "#f5f8fb"]
 
 function Keycap({
   index,
@@ -221,13 +252,13 @@ function Keycap({
   const [x, z] = SLOTS[index]
   const shell = useMemo(
     () =>
-      new THREE.ExtrudeGeometry(roundedRect(0.5, 0.5, 0.08), {
+      new THREE.ExtrudeGeometry(roundedRect(0.48, 0.48, 0.1), {
         depth: 0.2,
         bevelEnabled: true,
-        bevelThickness: 0.03,
-        bevelSize: 0.028,
-        bevelSegments: 3,
-        curveSegments: 8,
+        bevelThickness: 0.045,
+        bevelSize: 0.04,
+        bevelSegments: 5,
+        curveSegments: 10,
       }),
     [],
   )
@@ -285,62 +316,64 @@ function Macropad({ api, onSelect, dark }: { api: MutableRefObject<Api>; onSelec
   const board = useRef<THREE.Group>(null)
   const chassis = useMemo(
     () =>
-      new THREE.ExtrudeGeometry(roundedRect(2.45, 1.75, 0.18), {
-        depth: 0.28,
+      new THREE.ExtrudeGeometry(roundedRect(2.7, 1.58, 0.2), {
+        depth: 0.32,
         bevelEnabled: true,
-        bevelThickness: 0.05,
-        bevelSize: 0.05,
-        bevelSegments: 4,
-        curveSegments: 10,
+        bevelThickness: 0.07,
+        bevelSize: 0.07,
+        bevelSegments: 6,
+        curveSegments: 12,
       }),
     [],
   )
-  const plate = useMemo(() => new THREE.ExtrudeGeometry(roundedRect(2.05, 1.35, 0.08), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1 }), [])
+    const plate = useMemo(() => new THREE.ExtrudeGeometry(roundedRect(2.28, 1.18, 0.08), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 }), [])
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.033)
     if (!board.current) return
-    const tiltX = 0.58 + api.current.ny * 0.1
-    const tiltY = -0.62 + api.current.nx * 0.14
+    const tiltX = 0.54 + api.current.ny * 0.05
+    const tiltY = -0.34 + api.current.nx * 0.07
     board.current.rotation.x = THREE.MathUtils.damp(board.current.rotation.x, tiltX, 4, dt)
     board.current.rotation.y = THREE.MathUtils.damp(board.current.rotation.y, tiltY, 4, dt)
   })
 
   return (
-    <group ref={board} rotation={[0.58, -0.62, 0.02]}>
+    <group ref={board} rotation={[0.54, -0.34, 0]} scale={0.92}>
       <mesh geometry={chassis} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]}>
         <meshPhysicalMaterial
-          color={dark ? "#e6edf3" : "#5c6772"}
+          color={dark ? "#e4ebf3" : "#3c4652"}
           metalness={1}
-          roughness={0.08}
+          roughness={0.045}
           clearcoat={1}
-          clearcoatRoughness={0.04}
-          envMapIntensity={2.1}
+          clearcoatRoughness={0.03}
+          envMapIntensity={2.6}
         />
       </mesh>
       <mesh geometry={plate} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
         <meshStandardMaterial color={dark ? "#1a1e24" : "#14181d"} metalness={0.85} roughness={0.28} />
       </mesh>
       {[
-        [-1.05, -0.72],
-        [1.05, -0.72],
-        [-1.05, 0.72],
-        [1.05, 0.72],
+        [-1.15, -0.62],
+        [1.15, -0.62],
+        [-1.15, 0.62],
+        [1.15, 0.62],
       ].map(([sx, sz]) => (
         <mesh key={`${sx}-${sz}`} position={[sx, 0.12, sz]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.035, 0.035, 0.02, 12]} />
           <meshStandardMaterial color="#c5ccd4" metalness={1} roughness={0.25} />
         </mesh>
       ))}
-      <group position={[1.02, 0.18, -0.72]}>
+      <group position={[1.16, 0.2, -0.42]}>
         <mesh>
-          <cylinderGeometry args={[0.11, 0.12, 0.08, 24]} />
-          <meshPhysicalMaterial color="#e8eef3" metalness={1} roughness={0.18} clearcoat={1} clearcoatRoughness={0.08} envMapIntensity={1.8} />
+          <cylinderGeometry args={[0.1, 0.11, 0.08, 28]} />
+          <meshPhysicalMaterial color={dark ? "#f2f5f8" : "#d5dde6"} metalness={1} roughness={0.1} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.4} />
         </mesh>
-        <mesh position={[0, 0.05, 0]}>
-          <torusGeometry args={[0.09, 0.012, 8, 24]} />
-          <meshStandardMaterial color="#9aa3ad" metalness={1} roughness={0.35} />
-        </mesh>
+        {[0, 1, 2, 3].map((ring) => (
+          <mesh key={ring} position={[0, -0.025 + ring * 0.016, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.108, 0.006, 8, 24]} />
+            <meshPhysicalMaterial color="#c5ced8" metalness={1} roughness={0.08} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2.3} />
+          </mesh>
+        ))}
       </group>
       {SLOTS.map((_, index) => (
         <Keycap key={index} index={index} api={api} onSelect={onSelect} />
@@ -399,18 +432,20 @@ export default function KeyboardScene({ onSelect }: { onSelect: (index: number) 
       }}
     >
       <Canvas
-        camera={{ position: [2.35, 2.25, 2.9], fov: 32 }}
+        camera={{ position: [0.28, 1.62, 5.25], fov: 24 }}
         dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         onCreated={({ gl, camera }) => {
           gl.setClearColor(0x000000, 0)
-          camera.lookAt(0, 0.05, 0)
+          camera.lookAt(0, 0.02, 0)
         }}
       >
+        <CameraRig />
         <Studio dark={dark} />
-        <hemisphereLight args={[dark ? "#f8fafc" : "#fff7ed", dark ? "#1c2430" : "#94a3b8", 0.35]} />
-        <directionalLight position={[3.5, 5, 2.5]} intensity={dark ? 2.4 : 2.1} color="#fff6ea" />
-        <directionalLight position={[-3, 2, 1]} intensity={0.55} color="#dbe4ff" />
+        <hemisphereLight args={["#ffffff", "#0b0e14", 0.22]} />
+        <directionalLight position={[2.2, 6.5, 2.4]} intensity={dark ? 3.4 : 2.8} color="#ffffff" />
+        <directionalLight position={[-4.5, 3.2, 1.2]} intensity={1.6} color="#e7eef8" />
+        <directionalLight position={[1.2, 2.4, -4]} intensity={0.9} color="#9eb4d4" />
         <Macropad api={api} onSelect={onSelect} dark={dark} />
         <ContactShadow />
         <Label api={api} label={label} />
@@ -421,6 +456,20 @@ export default function KeyboardScene({ onSelect }: { onSelect: (index: number) 
       />
     </div>
   )
+}
+
+function CameraRig() {
+  const { camera, size } = useThree()
+  useEffect(() => {
+    const narrow = size.width < 520
+    camera.position.set(narrow ? 0.12 : 0.32, narrow ? 1.48 : 1.58, narrow ? 6.15 : 5.2)
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = narrow ? 26 : 24
+      camera.updateProjectionMatrix()
+    }
+    camera.lookAt(0, 0.0, 0)
+  }, [camera, size])
+  return null
 }
 
 function Studio({ dark }: { dark: boolean }) {
@@ -445,8 +494,8 @@ function ContactShadow() {
     return texture
   }, [])
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.42, 0]}>
-      <planeGeometry args={[3.4, 2.4]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0.05]}>
+      <planeGeometry args={[3.1, 2.15]} />
       {tex && <meshBasicMaterial map={tex} transparent depthWrite={false} />}
     </mesh>
   )
