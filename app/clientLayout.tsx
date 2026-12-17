@@ -39,7 +39,7 @@ export default function ClientLayout({
           {isLoading ? (
             <Loading />
           ) : (
-            <div className="min-h-screen lg:pl-[280px]">
+            <div className="min-h-screen bg-[#F8F8F7] text-neutral-950 dark:bg-[#0A0A0A] dark:text-neutral-100 lg:pl-[280px]">
               <Navbar />
               {children}
             </div>

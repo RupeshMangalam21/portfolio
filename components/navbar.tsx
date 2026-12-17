@@ -46,8 +46,8 @@ export default function Navbar() {
             className={cn(
               "flex min-h-11 items-center rounded-md px-3 text-sm transition-colors",
               current
-                ? "bg-foreground text-background"
-                : "text-foreground/80 hover:bg-secondary",
+                ? "bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950"
+                : "text-neutral-700 hover:bg-neutral-200 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-900 dark:hover:text-white",
             )}
           >
             {item.name}
@@ -59,15 +59,15 @@ export default function Navbar() {
 
   const identity = (
     <div>
-      <a href="#home" className="font-display text-3xl leading-none tracking-tight text-foreground">
+      <a href="#home" className="font-display text-3xl leading-none tracking-tight text-neutral-950 dark:text-neutral-50">
         rupesh
         <br />
         mangalam
       </a>
-      <p className="mt-3 text-sm text-muted-foreground">
-        Software <span className="font-note text-lg text-foreground">engineer</span>
+      <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+        Software <span className="font-note text-lg text-neutral-950 dark:text-neutral-50">engineer</span>
       </p>
-      <p className="mt-3 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 max-w-[16rem] text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
         I build full-stack products and AI agent workflows in Chandigarh, with a quality-first habit.
       </p>
     </div>
@@ -102,14 +102,14 @@ export default function Navbar() {
           </div>
         </div>
       )}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[280px] flex-col justify-between border-r border-border bg-background px-6 py-8 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[280px] flex-col justify-between border-r border-neutral-200 bg-[#F8F8F7] px-6 py-8 text-neutral-950 dark:border-neutral-800 dark:bg-[#0A0A0A] dark:text-neutral-100 lg:flex">
         <div className="space-y-8">
           {identity}
           <div className="space-y-2 text-sm">
-            <a className="block hover:text-foreground text-muted-foreground" href="mailto:rupeshmangalam.work@gmail.com">Email</a>
-            <a className="block hover:text-foreground text-muted-foreground" href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a className="block hover:text-foreground text-muted-foreground" href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a className="block hover:text-foreground text-muted-foreground" href="/Rupesh_Mangalam_Resume.pdf">Resume</a>
+            <a className="block text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white" href="mailto:rupeshmangalam.work@gmail.com">Email</a>
+            <a className="block text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white" href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a className="block text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white" href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a className="block text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white" href="/Rupesh_Mangalam_Resume.pdf">Resume</a>
           </div>
           {links}
         </div>

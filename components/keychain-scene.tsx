@@ -13,16 +13,12 @@ type Api = {
   held: number | null
   hover: number | null
   angles: number[]
+  anchors: THREE.Vector3[]
 }
 
-const LAYOUT = [
-  { x: -1.12, y: 0.18, z: 0.16, len: 0.16 },
-  { x: -0.66, y: 0.3, z: -0.08, len: 0.3 },
-  { x: -0.22, y: 0.12, z: 0.2, len: 0.18 },
-  { x: 0.22, y: 0.32, z: -0.02, len: 0.34 },
-  { x: 0.66, y: 0.14, z: 0.14, len: 0.2 },
-  { x: 1.1, y: 0.26, z: -0.1, len: 0.28 },
-]
+const RING_R = 0.92
+const PHIS = [-2.55, -2.12, -1.7, -1.28, -0.86, -0.46]
+const DROPS = [0.26, 0.38, 0.22, 0.4, 0.28, 0.34]
 
 const extrude = {
   bevelEnabled: true,
@@ -302,9 +298,13 @@ function Charm({
   const motion = useRef({ angle: (index - 2.5) * 0.12, vel: (index % 2 ? -1 : 1) * 0.45 })
   const hover = useRef(false)
   const moved = useRef(0)
-  const spot = LAYOUT[index]
+  const phi = PHIS[index]
+  const hookX = Math.cos(phi) * RING_R
+  const hookY = Math.sin(phi) * RING_R
+  const drop = DROPS[index]
   const Shape = SHAPES[index]
   const links = index % 2 === 0 ? 2 : 3
+  const anchor = useMemo(() => new THREE.Vector3(), [])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.033)
@@ -315,19 +315,21 @@ function Charm({
     m.vel += (sway - m.angle) * 7.5 * dt
     m.vel += api.current.windX * (held ? 2.6 : 0.55)
     m.vel *= 0.9
-    const mine = spot.x + Math.sin(m.angle) * spot.len
-    for (let other = 0; other < LAYOUT.length; other += 1) {
+    const mine = hookX + Math.sin(m.angle) * drop
+    for (let other = 0; other < PHIS.length; other += 1) {
       if (other === index) continue
-      const theirs = LAYOUT[other].x + Math.sin(api.current.angles[other] || 0) * LAYOUT[other].len
+      const theirs = Math.cos(PHIS[other]) * RING_R + Math.sin(api.current.angles[other] || 0) * DROPS[other]
       const gap = mine - theirs
-      if (Math.abs(gap) < 0.26) m.vel += Math.sign(gap || 1) * 0.8 * dt
+      if (Math.abs(gap) < 0.28) m.vel += Math.sign(gap || 1) * 0.8 * dt
     }
     m.angle = THREE.MathUtils.clamp(m.angle + m.vel * dt * 7, -0.7, 0.7)
     api.current.angles[index] = m.angle
     if (swing.current) swing.current.rotation.z = m.angle
     if (body.current) {
-      const lift = hover.current ? 0.07 : 0
-      body.current.position.y = THREE.MathUtils.damp(body.current.position.y, -spot.len + lift, 10, dt)
+      body.current.getWorldPosition(anchor)
+      api.current.anchors[index] = anchor
+      const lift = hover.current ? 0.06 : 0
+      body.current.position.y = THREE.MathUtils.damp(body.current.position.y, -drop + lift, 10, dt)
       body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, hover.current ? -0.28 : 0.04, 8, dt)
       const scale = hover.current ? 1.08 : 1
       body.current.scale.x += (scale - body.current.scale.x) * 0.18
@@ -337,15 +339,15 @@ function Charm({
   })
 
   return (
-    <group position={[spot.x, spot.y, spot.z]}>
+    <group position={[hookX, hookY, index % 2 === 0 ? 0.02 : -0.02]}>
       <group ref={swing}>
         {Array.from({ length: links }, (_, link) => (
-          <mesh key={link} position={[0, -0.06 - link * 0.07, 0]} rotation={[link % 2 ? Math.PI / 2 : 0, 0, 0]}>
-            <torusGeometry args={[0.042, 0.011, 10, 18]} />
+          <mesh key={link} position={[0, -link * 0.07, 0]} rotation={[Math.PI / 2, 0, phi]}>
+            <torusGeometry args={[0.055, 0.012, 12, 20]} />
             <Steel />
           </mesh>
         ))}
-        <group ref={body} position={[0, -spot.len, 0]}>
+        <group ref={body} position={[0, -drop, 0]}>
           <mesh position={[0, 0.28, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.045, 0.012, 8, 16]} />
             <Steel />
@@ -398,22 +400,20 @@ function Cluster({ api, onSelect }: { api: MutableRefObject<Api>; onSelect: (ind
     ring.current.rotation.y += spin.current
   })
   return (
-    <group ref={ring}>
-      <group position={[0, 0.78, -0.05]} rotation={[1.15, 0.28, 0.06]}>
-        <mesh>
-          <torusGeometry args={[0.82, 0.028, 28, 120]} />
-          <Steel />
-        </mesh>
-        <mesh rotation={[0.03, 0.02, 0.16]}>
-          <torusGeometry args={[0.82, 0.02, 20, 120]} />
-          <Steel color="#f7f8fa" />
-        </mesh>
-        <mesh position={[0.78, 0.18, 0.02]}>
-          <sphereGeometry args={[0.042, 16, 16]} />
-          <Steel />
-        </mesh>
-      </group>
-      {LAYOUT.map((_, index) => (
+    <group ref={ring} position={[0, 0.15, 0]} rotation={[0.95, 0.18, 0.04]}>
+      <mesh>
+        <torusGeometry args={[RING_R, 0.03, 28, 140]} />
+        <Steel />
+      </mesh>
+      <mesh rotation={[0, 0, 0.16]}>
+        <torusGeometry args={[RING_R, 0.02, 20, 140]} />
+        <Steel color="#f4f6f8" />
+      </mesh>
+      <mesh position={[RING_R - 0.02, 0.08, 0.02]}>
+        <sphereGeometry args={[0.04, 16, 16]} />
+        <Steel />
+      </mesh>
+      {PHIS.map((_, index) => (
         <Charm key={index} index={index} api={api} onSelect={onSelect} />
       ))}
     </group>
@@ -451,8 +451,9 @@ function Label({ api, label }: { api: MutableRefObject<Api>; label: MutableRefOb
       el.style.opacity = "0"
       return
     }
-    const spot = LAYOUT[index]
-    dummy.set(spot.x, spot.y - spot.len + 0.45, spot.z)
+    const spot = api.current.anchors[index]
+    if (!spot) return
+    dummy.copy(spot)
     dummy.project(camera)
     const x = (dummy.x * 0.5 + 0.5) * size.width
     const y = (-dummy.y * 0.5 + 0.5) * size.height
@@ -466,7 +467,14 @@ function Label({ api, label }: { api: MutableRefObject<Api>; label: MutableRefOb
 export default function KeychainScene({ onSelect }: { onSelect: (index: number) => void }) {
   const { resolvedTheme } = useTheme()
   const dark = resolvedTheme === "dark"
-  const api = useRef<Api>({ windX: 0, windZ: 0, held: null, hover: null, angles: [0, 0, 0, 0, 0, 0] })
+  const api = useRef<Api>({
+    windX: 0,
+    windZ: 0,
+    held: null,
+    hover: null,
+    angles: [0, 0, 0, 0, 0, 0],
+    anchors: PHIS.map(() => new THREE.Vector3()),
+  })
   const label = useRef<HTMLDivElement>(null)
 
   return (
