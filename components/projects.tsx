@@ -13,23 +13,67 @@ type Project = {
   github?: string
   demo?: string
   image?: string
+  status?: string
 }
 
 const projects: Project[] = [
   {
-    title: "Autea Testing Framework",
+    title: "inmycity-food",
     description:
-      "End-to-end testing suite built on Playwright, with visual regression, API testing, accessibility, and custom HTML reports. (under development)",
+      "Discover restaurants in your city, vote with your community, and share referrals across five languages.",
     technologies: [
-      "Playwright",
+      "Next.js 16",
+      "React 19",
       "TypeScript",
-      "Node.js",
-      "CI/CD",
-      "HTML Reports",
-      "Visual Regression"
+      "Tailwind 4",
+      "Prisma",
+      "en-IN",
+      "hi-IN",
+      "ar-AE",
+      "de-DE",
+      "ja-JP",
     ],
-    github: "https://github.com/RupeshMangalam21/autea-testing-suite",
-    image: "/autea.png",
+    demo: "https://inmycity-food.vercel.app",
+    image: "/inmycity-food.webp",
+  },
+  {
+    title: "fetchmydomain",
+    description:
+      "Discover domains and compare prices across registrars, side by side. Now in a limited preview.",
+    technologies: [
+      "Next.js 16",
+      "React 19",
+      "Tailwind 4",
+      "Prisma",
+      "PostgreSQL",
+      "Zod",
+    ],
+    demo: "https://fetchmydomain.vercel.app",
+    image: "/fetchmydomain.webp",
+  },
+  {
+    title: "Pravaha",
+    description:
+      "Healthcare management for patients, doctors, and clinics across India.",
+    technologies: ["Next.js 16", "TypeScript", "Tailwind", "Firebase"],
+    demo: "https://pravaha.app",
+    image: "/pravaha.webp",
+  },
+  {
+    title: "steer.agent",
+    description:
+      "Command a team of specialised AI agents and watch every move in real time.",
+    technologies: ["Next.js", "Prisma", "NextAuth", "Razorpay"],
+    image: "/steer-agent.webp",
+    status: "In development",
+  },
+  {
+    title: "Cue",
+    description:
+      "A Chrome extension that rewrites plain-language prompts into structured prompts for major AI chats.",
+    technologies: ["JavaScript", "Chrome Extension", "Manifest V3"],
+    image: "/cue.webp",
+    status: "In development",
   },
   {
     title: "TabZen - Intelligent Tab Management",
@@ -44,68 +88,6 @@ const projects: Project[] = [
     ],
     github: "https://github.com/RupeshMangalam21/tabzen", 
     image: "/tabzen.png",
-  },
-  {
-    title: "GearBox",
-    description:
-      "AI Driven Platform for vehicle and fleet maintenance (under development)",
-    technologies: [
-      "Three.js",
-      "Next.js",
-      "Node.js",
-      "JavaScript",
-      "Tailwind CSS"
-    ],
-    github: "https://github.com/RupeshMangalam21/gearbox",
-    image: "/Gearbox.png",
-  },
-  {
-    title: "Leetcode Compiler",
-    description:
-      "Leetcode inspired compiler system with support for multiple programming languages (under development)",
-    technologies: [
-      "Python",
-      "Java",
-      "JavaScript",
-      "Docker",
-      "Flask",
-      "Redis",
-      "PostgreSQL"
-    ],
-    github: "https://github.com/RupeshMangalam21/leetcode-compiler",
-    image: "/compiler.png",
-  },
-  {
-    title: "Healthcare Management System",
-    description:
-      "Healthcare management system, simplified with direct doctor-patient interaction",
-    technologies: [
-      "Node.js",
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "Firebase",
-      "Google Maps API"
-    ],
-    github:
-      "https://github.com/RupeshMangalam21/e-healthcare-management-system",
-    image: "/ehms.png",
-  },
-  {
-    title: "Resume Portfolio Website",
-    description:
-      "My personal portfolio website showcasing my projects and skills.",
-    technologies: [
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS",
-      "Framer Motion",
-      "Radix UI",
-      "React",
-    ],
-    github:
-      "https://github.com/RupeshMangalam21/portfolio",
-    image: "/portfolio.png",
   },
 ];
 
@@ -168,9 +150,20 @@ export default function Projects() {
                   />
                 </div>
                 <CardHeader>
-                  <CardTitle className="text-xl font-bold group-hover:text-teal-500 transition-colors duration-300">
-                    {project.title}
-                  </CardTitle>
+                  {project.status ? (
+                    <div className="flex items-start justify-between gap-3">
+                      <CardTitle className="text-xl font-bold group-hover:text-teal-500 transition-colors duration-300">
+                        {project.title}
+                      </CardTitle>
+                      <span className="shrink-0 px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded">
+                        {project.status}
+                      </span>
+                    </div>
+                  ) : (
+                    <CardTitle className="text-xl font-bold group-hover:text-teal-500 transition-colors duration-300">
+                      {project.title}
+                    </CardTitle>
+                  )}
                   <CardDescription>{project.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -185,24 +178,26 @@ export default function Projects() {
                     ))}
                   </div>
                 </CardContent>
-                <CardFooter className="flex justify-end space-x-2">
-                  {project.github && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={project.github} target="_blank" rel="noopener noreferrer">
-                        <Github className="mr-2 h-4 w-4" />
-                        Code
-                      </a>
-                    </Button>
-                  )}
-                  {project.demo && (
-                    <Button size="sm" className="bg-teal-500 hover:bg-teal-600" asChild>
-                      <a href={project.demo} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="mr-2 h-4 w-4" />
-                        Demo
-                      </a>
-                    </Button>
-                  )}
-                </CardFooter>
+                {(project.github || project.demo) && (
+                  <CardFooter className="flex justify-end space-x-2">
+                    {project.github && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={project.github} target="_blank" rel="noopener noreferrer">
+                          <Github className="mr-2 h-4 w-4" />
+                          Code
+                        </a>
+                      </Button>
+                    )}
+                    {project.demo && (
+                      <Button size="sm" className="bg-teal-500 hover:bg-teal-600" asChild>
+                        <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="mr-2 h-4 w-4" />
+                          Demo
+                        </a>
+                      </Button>
+                    )}
+                  </CardFooter>
+                )}
               </Card>
             </motion.div>
           ))}
