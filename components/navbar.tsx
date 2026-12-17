@@ -1,139 +1,120 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import Image from "next/image"
+import { useEffect, useState } from "react"
 import { Menu, X } from "lucide-react"
-import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { ThemeToggle } from "./theme-toggle"
-import { motion } from "framer-motion"
 
 const navItems = [
   { name: "Home", href: "#home" },
+  { name: "Projects", href: "#projects" },
   { name: "About", href: "#about" },
   { name: "Experience", href: "#experience" },
-  { name: "Projects", href: "#projects" },
   { name: "Contact", href: "#contact" },
 ]
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState("home")
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10)
+    const sections = navItems
+      .map((item) => document.getElementById(item.href.slice(1)))
+      .filter((node): node is HTMLElement => Boolean(node))
+    const update = () => {
+      let current = sections[0]?.id ?? "home"
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 180) current = section.id
+      }
+      setActive(current)
     }
-
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
   }, [])
 
-  const navbarVariants = {
-    hidden: { opacity: 0, y: -20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: "easeInOut" },
-    },
-  }
+  const links = (
+    <nav className="flex flex-col gap-1">
+      {navItems.map((item) => {
+        const id = item.href.slice(1)
+        const current = active === id
+        return (
+          <a
+            key={item.name}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            className={cn(
+              "flex min-h-11 items-center rounded-md px-3 text-sm transition-colors",
+              current
+                ? "bg-foreground text-background"
+                : "text-foreground/80 hover:bg-secondary",
+            )}
+          >
+            {item.name}
+          </a>
+        )
+      })}
+    </nav>
+  )
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: -10 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: { delay: i * 0.1, duration: 0.5, ease: "easeInOut" },
-    }),
-  }
+  const identity = (
+    <div>
+      <a href="#home" className="font-display text-3xl leading-none tracking-tight text-foreground">
+        rupesh
+        <br />
+        mangalam
+      </a>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Software <span className="font-note text-lg text-foreground">engineer</span>
+      </p>
+      <p className="mt-3 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
+        I build full-stack products and AI agent workflows in Chandigarh, with a quality-first habit.
+      </p>
+    </div>
+  )
 
   return (
-    <motion.header
-      initial="hidden"
-      animate="visible"
-      variants={navbarVariants}
-      className={cn(
-        "fixed top-0 w-full z-40 transition-all duration-300",
-        scrolled ? "bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm shadow-sm" : "bg-transparent",
-      )}
-    >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex-shrink-0">
-            <Link href="/">
-              <Image
-                src="/logo.png"
-                alt="Rupesh Logo"
-                width={70}
-                height={70}
-                className="rounded-full"
-                priority
-              />
-            </Link>
-          </div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            {navItems.map((item, i) => (
-              <motion.div key={item.name} custom={i} variants={itemVariants}>
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "inline-flex min-h-11 items-center text-gray-700 transition-colors hover:text-teal-500 dark:text-gray-300 dark:hover:text-teal-400",
-                    pathname === item.href && "text-teal-500 dark:text-teal-400",
-                  )}
-                >
-                  {item.name}
-                </Link>
-              </motion.div>
-            ))}
-            <motion.div custom={navItems.length} variants={itemVariants}>
-              <ThemeToggle />
-            </motion.div>
-          </nav>
-
-          {/* Mobile Navigation Toggle */}
-          <div className="md:hidden flex items-center space-x-4">
-            <ThemeToggle />
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex h-11 w-11 items-center justify-center text-gray-700 hover:text-teal-500 dark:text-gray-300 dark:hover:text-teal-400"
-              aria-label="Toggle menu"
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+    <>
+      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur lg:hidden">
+        <a href="#home" className="font-display text-2xl leading-none text-foreground">
+          rupesh
+        </a>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center"
+            aria-label="Toggle menu"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      </header>
+      {open && (
+        <div className="fixed inset-x-0 top-16 z-40 border-b border-border bg-background px-4 py-4 shadow-sm lg:hidden">
+          {links}
+          <div className="mt-4 flex flex-col gap-2 text-sm">
+            <a className="min-h-11 flex items-center" href="mailto:rupeshmangalam.work@gmail.com">Email</a>
+            <a className="min-h-11 flex items-center" href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a className="min-h-11 flex items-center" href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a className="min-h-11 flex items-center" href="/Rupesh_Mangalam_Resume.pdf">Resume</a>
           </div>
         </div>
-      </div>
-
-      {/* Mobile Navigation Menu */}
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3 }}
-          className="md:hidden bg-white dark:bg-gray-900 shadow-lg"
-        >
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={cn(
-                  "flex min-h-11 items-center rounded-md px-3 text-base font-medium hover:bg-gray-100 dark:hover:bg-gray-800",
-                  pathname === item.href ? "text-teal-500 dark:text-teal-400" : "text-gray-700 dark:text-gray-300",
-                )}
-                onClick={() => setIsOpen(false)}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </div>
-        </motion.div>
       )}
-    </motion.header>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[280px] flex-col justify-between border-r border-border bg-background px-6 py-8 lg:flex">
+        <div className="space-y-8">
+          {identity}
+          <div className="space-y-2 text-sm">
+            <a className="block hover:text-foreground text-muted-foreground" href="mailto:rupeshmangalam.work@gmail.com">Email</a>
+            <a className="block hover:text-foreground text-muted-foreground" href="https://www.linkedin.com/in/code404" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a className="block hover:text-foreground text-muted-foreground" href="https://github.com/RupeshMangalam21" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a className="block hover:text-foreground text-muted-foreground" href="/Rupesh_Mangalam_Resume.pdf">Resume</a>
+          </div>
+          {links}
+        </div>
+        <ThemeToggle />
+      </aside>
+    </>
   )
 }

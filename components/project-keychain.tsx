@@ -9,7 +9,7 @@ import { projects } from "@/lib/projects"
 
 const KeychainScene = dynamic(() => import("./keychain-scene"), {
   ssr: false,
-  loading: () => <div className="h-64 w-full sm:h-72 md:h-80" aria-hidden />,
+  loading: () => <div className="h-72 w-full sm:h-80 md:h-[26rem]" aria-hidden />,
 })
 
 const charmColors = ["#e23b32", "#2563eb", "#e11d48", "#111827", "#115e59", "#1d4ed8"]
@@ -87,25 +87,25 @@ function Showcase({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 12 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="mx-auto w-full max-w-3xl overflow-hidden rounded-lg border border-gray-200 bg-white text-left shadow-lg dark:border-gray-700 dark:bg-gray-900"
+      className="mx-auto w-full max-w-3xl overflow-hidden rounded-lg border border-border bg-card text-left shadow-sm"
     >
       <div className="grid md:grid-cols-2">
         <img src={project.image} alt={project.title} className="aspect-[16/10] w-full object-cover md:aspect-auto md:h-full md:min-h-56" />
         <div className="p-4 sm:p-5">
           <div className="mb-2 flex items-start justify-between gap-3">
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">{project.title}</h3>
+            <h3 className="font-display text-2xl text-foreground">{project.title}</h3>
             {project.status && (
-              <span className="shrink-0 rounded bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+              <span className="shrink-0 rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">
                 {project.status}
               </span>
             )}
           </div>
-          <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">{project.description}</p>
+          <p className="mb-4 text-sm text-muted-foreground">{project.description}</p>
           <div className="mb-4 flex flex-wrap gap-2">
             {project.technologies.map((tech) => (
               <span
                 key={tech}
-                className="rounded bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"
               >
                 {tech}
               </span>
@@ -121,7 +121,7 @@ function Showcase({
               </Button>
             )}
             {project.demo && (
-              <Button size="sm" className="bg-teal-500 hover:bg-teal-600" asChild>
+              <Button size="sm" className="h-11" asChild>
                 <a href={project.demo} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="mr-2 h-4 w-4" />
                   Demo
@@ -131,7 +131,7 @@ function Showcase({
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
         <Button type="button" variant="outline" className="h-11" onClick={onClose}>
           Keychain
         </Button>
@@ -145,7 +145,7 @@ function Showcase({
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="min-w-12 text-center text-sm font-medium tabular-nums text-gray-700 dark:text-gray-200">
+          <span className="min-w-12 text-center font-note text-xl text-foreground">
             {index + 1} / {total}
           </span>
           <Button
@@ -173,7 +173,7 @@ export default function ProjectKeychain() {
 
   return (
     <div className="relative mx-auto w-full max-w-3xl">
-      <p className={selected === null ? "mb-1 text-sm text-gray-500 dark:text-gray-400" : "sr-only"}>
+      <p className="sr-only">
         Click a charm to open a project.
       </p>
       {graphics === "webgl" ? (
@@ -191,7 +191,7 @@ export default function ProjectKeychain() {
         </div>
       ) : (
         selected === null && (
-          <div className={graphics === "pending" ? "h-64 sm:h-72 md:h-80" : undefined}>
+          <div className={graphics === "pending" ? "h-72 sm:h-80 md:h-[26rem]" : undefined}>
             {graphics === "flat" && <FlatCharms onSelect={setSelected} />}
           </div>
         )

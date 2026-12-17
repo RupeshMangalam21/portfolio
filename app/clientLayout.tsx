@@ -3,13 +3,15 @@
 import type React from "react"
 
 import { useState, useEffect } from "react"
-import { Inter } from "next/font/google"
+import { Caveat, Fraunces, Plus_Jakarta_Sans } from "next/font/google"
 import Navbar from "@/components/navbar"
 import Loading from "@/components/loading"
 import { ThemeProvider } from "@/components/theme-provider"
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"] })
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" })
+const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans" })
+const note = Caveat({ subsets: ["latin"], weight: "500", variable: "--font-note" })
 
 export default function ClientLayout({
   children,
@@ -22,7 +24,7 @@ export default function ClientLayout({
     // Simulating loading time
     setTimeout(() => {
       setIsLoading(false)
-    }, 2000)
+    }, 400)
   }, [])
 
   return (
@@ -32,15 +34,15 @@ export default function ClientLayout({
         <meta name="description" content="Software engineer in Chandigarh building full-stack web products and AI agent workflows, from consumer apps and real-time systems to automated validation." />
         <link rel="icon" href="/logo.png" />
       </head>
-      <body className={inter.className}>
+      <body className={`${display.variable} ${sans.variable} ${note.variable} font-sans bg-background text-foreground`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {isLoading ? (
             <Loading />
           ) : (
-            <>
+            <div className="min-h-screen lg:pl-[280px]">
               <Navbar />
               {children}
-            </>
+            </div>
           )}
         </ThemeProvider>
       </body>

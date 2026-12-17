@@ -1,123 +1,53 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { ExternalLink, Github } from "lucide-react"
-import { motion } from "framer-motion"
-import { useInView } from "react-intersection-observer"
 import { projects } from "@/lib/projects"
 
 export default function Projects() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  })
-
-  const container = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
-  }
-
-  const item = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-        ease: "easeOut",
-      },
-    },
-  }
-
   return (
-    <section id="projects" className="py-20 bg-white dark:bg-gray-900">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.5 }}
-          className="text-3xl md:text-4xl font-bold text-center mb-16"
-        >
-          <span className="text-teal-500 dark:text-teal-400">My</span> Projects
-        </motion.h2>
-
-        <motion.div
-          ref={ref}
-          variants={container}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="grid grid-cols-1 md:grid-cols-2 gap-8"
-        >
-          {projects.map((project, index) => (
-            <motion.div key={index} variants={item}>
-              <Card className="border border-gray-200 dark:border-gray-700 overflow-hidden group">
-                <div className="relative h-48 overflow-hidden">
-                  <div className="absolute inset-0 bg-teal-500/20 group-hover:bg-teal-500/10 transition-colors duration-300"></div>
-                  <img
-                    src={project.image || "/placeholder.svg?height=400&width=600"}
-                    alt={project.title}
-                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <CardHeader>
-                  {project.status ? (
-                    <div className="flex items-start justify-between gap-3">
-                      <CardTitle className="text-xl font-bold group-hover:text-teal-500 transition-colors duration-300">
-                        {project.title}
-                      </CardTitle>
-                      <span className="shrink-0 px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded">
-                        {project.status}
-                      </span>
-                    </div>
-                  ) : (
-                    <CardTitle className="text-xl font-bold group-hover:text-teal-500 transition-colors duration-300">
-                      {project.title}
-                    </CardTitle>
-                  )}
-                  <CardDescription>{project.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {project.technologies.map((tech, techIndex) => (
-                      <span
-                        key={techIndex}
-                        className="px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </CardContent>
-                {(project.github || project.demo) && (
-                  <CardFooter className="flex justify-end space-x-2">
-                    {project.github && (
-                      <Button variant="outline" size="sm" asChild>
-                        <a href={project.github} target="_blank" rel="noopener noreferrer">
-                          <Github className="mr-2 h-4 w-4" />
-                          Code
-                        </a>
-                      </Button>
-                    )}
-                    {project.demo && (
-                      <Button size="sm" className="bg-teal-500 hover:bg-teal-600" asChild>
-                        <a href={project.demo} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="mr-2 h-4 w-4" />
-                          Demo
-                        </a>
-                      </Button>
-                    )}
-                  </CardFooter>
+    <section id="projects" className="border-t border-border px-5 py-16 sm:px-8 lg:px-12">
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <h2 className="font-display text-5xl text-foreground">Projects</h2>
+        <p className="font-note text-2xl text-muted-foreground">selected builds & experiments</p>
+      </div>
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        {projects.map((project) => (
+          <article key={project.title} className="overflow-hidden rounded-lg border border-border bg-card">
+            <img src={project.image} alt={project.title} className="aspect-[16/10] w-full object-cover" />
+            <div className="space-y-3 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="font-display text-2xl text-foreground">{project.title}</h3>
+                {project.status && (
+                  <span className="shrink-0 rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">
+                    {project.status}
+                  </span>
                 )}
-              </Card>
-            </motion.div>
-          ))}
-        </motion.div>
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">{project.description}</p>
+              <div className="flex flex-wrap gap-2">
+                {project.technologies.map((tech) => (
+                  <span key={tech} className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              {(project.github || project.demo) && (
+                <div className="flex flex-wrap justify-end gap-3 pt-1 text-sm">
+                  {project.github && (
+                    <a className="inline-flex min-h-11 items-center gap-2" href={project.github} target="_blank" rel="noopener noreferrer">
+                      <Github className="h-4 w-4" /> Code
+                    </a>
+                  )}
+                  {project.demo && (
+                    <a className="inline-flex min-h-11 items-center gap-2" href={project.demo} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-4 w-4" /> Demo
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   )

@@ -15,12 +15,14 @@ type Api = {
   angles: number[]
 }
 
-const LAYOUT = [-2.35, -1.95, -1.58, -1.22, -0.88, -0.52].map((theta, index) => ({
-  x: Math.cos(theta) * 0.56,
-  y: 0.22 + Math.sin(theta) * 0.56,
-  z: [0.14, -0.1, 0.18, -0.06, 0.12, -0.14][index],
-  len: [0.2, 0.32, 0.16, 0.34, 0.22, 0.3][index],
-}))
+const LAYOUT = [
+  { x: -1.12, y: 0.18, z: 0.16, len: 0.16 },
+  { x: -0.66, y: 0.3, z: -0.08, len: 0.3 },
+  { x: -0.22, y: 0.12, z: 0.2, len: 0.18 },
+  { x: 0.22, y: 0.32, z: -0.02, len: 0.34 },
+  { x: 0.66, y: 0.14, z: 0.14, len: 0.2 },
+  { x: 1.1, y: 0.26, z: -0.1, len: 0.28 },
+]
 
 const extrude = {
   bevelEnabled: true,
@@ -348,7 +350,7 @@ function Charm({
             <torusGeometry args={[0.045, 0.012, 8, 16]} />
             <Steel />
           </mesh>
-          <group scale={0.78}>
+          <group scale={0.68}>
             <Shape />
           </group>
           <mesh
@@ -396,19 +398,21 @@ function Cluster({ api, onSelect }: { api: MutableRefObject<Api>; onSelect: (ind
     ring.current.rotation.y += spin.current
   })
   return (
-    <group ref={ring} rotation={[0.42, -0.55, 0.12]} scale={1.05}>
-      <mesh>
-        <torusGeometry args={[0.56, 0.026, 24, 90]} />
-        <Steel />
-      </mesh>
-      <mesh rotation={[0.02, 0.04, 0.18]}>
-        <torusGeometry args={[0.56, 0.02, 18, 90]} />
-        <Steel color="#f8fafc" />
-      </mesh>
-      <mesh position={[0.5, 0.28, 0.04]}>
-        <sphereGeometry args={[0.04, 16, 16]} />
-        <Steel />
-      </mesh>
+    <group ref={ring}>
+      <group position={[0, 0.78, -0.05]} rotation={[1.15, 0.28, 0.06]}>
+        <mesh>
+          <torusGeometry args={[0.82, 0.028, 28, 120]} />
+          <Steel />
+        </mesh>
+        <mesh rotation={[0.03, 0.02, 0.16]}>
+          <torusGeometry args={[0.82, 0.02, 20, 120]} />
+          <Steel color="#f7f8fa" />
+        </mesh>
+        <mesh position={[0.78, 0.18, 0.02]}>
+          <sphereGeometry args={[0.042, 16, 16]} />
+          <Steel />
+        </mesh>
+      </group>
       {LAYOUT.map((_, index) => (
         <Charm key={index} index={index} api={api} onSelect={onSelect} />
       ))}
@@ -467,7 +471,7 @@ export default function KeychainScene({ onSelect }: { onSelect: (index: number) 
 
   return (
     <div
-      className="relative h-64 w-full touch-none sm:h-72 md:h-80"
+      className="relative h-72 w-full touch-none sm:h-80 md:h-[26rem]"
       onPointerMove={(event) => {
         api.current.windX += event.movementX * 0.02
         api.current.windZ += event.movementY * 0.01
@@ -482,12 +486,12 @@ export default function KeychainScene({ onSelect }: { onSelect: (index: number) 
       }}
     >
       <Canvas
-        camera={{ position: [0.15, 0.15, 3.55], fov: 34 }}
+        camera={{ position: [0, 0.42, 4.7], fov: 32 }}
         dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         onCreated={({ gl, camera }) => {
           gl.setClearColor(0x000000, 0)
-          camera.lookAt(0, -0.05, 0)
+          camera.lookAt(0, 0.05, 0)
         }}
       >
         <Studio dark={dark} />
