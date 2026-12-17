@@ -30,7 +30,7 @@ export default function Hero() {
       <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
         Product craft with a quality-first mindset, across TypeScript, Next.js, Python, and Java. From consumer apps and real-time systems to automated validation.
       </p>
-      <p className="mt-6 font-note text-2xl text-muted-foreground">click a charm</p>
+      <p className="mt-6 font-note text-2xl text-muted-foreground">press a key</p>
       <ProjectKeychain />
       <ProjectMarquee />
     </section>

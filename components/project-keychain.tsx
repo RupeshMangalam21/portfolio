@@ -7,9 +7,9 @@ import { ChevronLeft, ChevronRight, ExternalLink, Github } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { projects } from "@/lib/projects"
 
-const KeychainScene = dynamic(() => import("./keychain-scene"), {
+const KeyboardScene = dynamic(() => import("./keyboard-scene"), {
   ssr: false,
-  loading: () => <div className="h-72 w-full sm:h-80 md:h-[26rem]" aria-hidden />,
+  loading: () => <div className="h-80 w-full sm:h-96 md:h-[32rem]" aria-hidden />,
 })
 
 const charmColors = ["#e23b32", "#2563eb", "#e11d48", "#111827", "#115e59", "#1d4ed8"]
@@ -133,7 +133,7 @@ function Showcase({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
         <Button type="button" variant="outline" className="h-11" onClick={onClose}>
-          Keychain
+          Keyboard
         </Button>
         <div className="flex items-center gap-2">
           <Button
@@ -174,7 +174,7 @@ export default function ProjectKeychain() {
   return (
     <div className="relative mx-auto w-full max-w-3xl">
       <p className="sr-only">
-        Click a charm to open a project.
+        Press a key to open a project.
       </p>
       {graphics === "webgl" ? (
         <div
@@ -186,12 +186,12 @@ export default function ProjectKeychain() {
           aria-hidden={selected !== null}
         >
           <SceneBoundary onFail={() => setGraphics("flat")}>
-            <KeychainScene onSelect={setSelected} />
+            <KeyboardScene onSelect={setSelected} />
           </SceneBoundary>
         </div>
       ) : (
         selected === null && (
-          <div className={graphics === "pending" ? "h-72 sm:h-80 md:h-[26rem]" : undefined}>
+          <div className={graphics === "pending" ? "h-80 sm:h-96 md:h-[32rem]" : undefined}>
             {graphics === "flat" && <FlatCharms onSelect={setSelected} />}
           </div>
         )
