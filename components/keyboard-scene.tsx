@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useTheme } from "next-themes"
 import * as THREE from "three"
 import { projects } from "@/lib/projects"
+import LiquidStream, { type StreamWave } from "@/components/liquid-stream"
 
 type Origin = { x: number; y: number }
 
@@ -411,7 +412,17 @@ function Keycap({
   )
 }
 
-function Macropad({ api, onSelect, dark }: { api: MutableRefObject<Api>; onSelect: (index: number, origin: Origin) => void; dark: boolean }) {
+function Macropad({
+  api,
+  onSelect,
+  dark,
+  concealed,
+}: {
+  api: MutableRefObject<Api>
+  onSelect: (index: number, origin: Origin) => void
+  dark: boolean
+  concealed: boolean
+}) {
   const board = useRef<THREE.Group>(null)
   const float = useRef<THREE.Group>(null)
   const led = useRef<THREE.MeshStandardMaterial>(null)
@@ -479,7 +490,7 @@ function Macropad({ api, onSelect, dark }: { api: MutableRefObject<Api>; onSelec
   const knobZ = -0.7
 
   return (
-    <group ref={board} rotation={[0.5, -0.36, 0]} scale={0.8}>
+    <group ref={board} rotation={[0.5, -0.36, 0]} scale={0.8} visible={!concealed}>
       <group ref={float}>
         <mesh geometry={chassis} raycast={() => null}>
           <meshPhysicalMaterial
@@ -574,7 +585,19 @@ function Label({ api, label }: { api: MutableRefObject<Api>; label: MutableRefOb
   return null
 }
 
-export default function KeyboardScene({ onSelect }: { onSelect: (index: number, origin: Origin) => void }) {
+export default function KeyboardScene({
+  onSelect,
+  wave,
+  concealKeyboard,
+  onWaveMid,
+  onWaveDone,
+}: {
+  onSelect: (index: number, origin: Origin) => void
+  wave: StreamWave | null
+  concealKeyboard: boolean
+  onWaveMid: () => void
+  onWaveDone: () => void
+}) {
   const { resolvedTheme } = useTheme()
   const dark = resolvedTheme === "dark"
   const api = useRef<Api>({
@@ -596,9 +619,12 @@ export default function KeyboardScene({ onSelect }: { onSelect: (index: number, 
     return () => mq.removeEventListener("change", apply)
   }, [])
   const label = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
 
   return (
     <div
+      ref={stage}
+      data-wave="idle"
       className="relative h-80 w-full touch-none sm:h-96 md:h-[32rem]"
       onPointerMove={(event) => {
         const rect = event.currentTarget.getBoundingClientRect()
@@ -628,8 +654,9 @@ export default function KeyboardScene({ onSelect }: { onSelect: (index: number, 
         <directionalLight position={[-4.5, 3.2, 1.2]} intensity={1.6} color="#e7eef8" />
         <directionalLight position={[1.2, 2.4, -4]} intensity={0.9} color="#9eb4d4" />
         <SweepLight api={api} />
-        <Macropad api={api} onSelect={onSelect} dark={dark} />
-        <ContactShadow />
+        <Macropad api={api} onSelect={onSelect} dark={dark} concealed={concealKeyboard} />
+        <LiquidStream wave={wave} stage={stage} onMid={onWaveMid} onDone={onWaveDone} />
+        {!concealKeyboard && <ContactShadow />}
         <Label api={api} label={label} />
       </Canvas>
       <div

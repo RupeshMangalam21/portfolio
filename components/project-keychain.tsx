@@ -1,12 +1,12 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { Component, useEffect, useState, type ReactNode } from "react"
+import { Component, useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft, ChevronRight, ExternalLink, Github } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { projects } from "@/lib/projects"
-import LiquidWhirlpool from "./liquid-whirlpool"
+import type { StreamWave } from "@/components/liquid-stream"
 
 const KeyboardScene = dynamic(() => import("./keyboard-scene"), {
   ssr: false,
@@ -166,32 +166,25 @@ function Showcase({
   )
 }
 
-type Vortex = { mode: "open" | "close"; origin: { x: number; y: number }; index: number }
-
 export default function ProjectKeychain() {
   const [selected, setSelected] = useState<number | null>(null)
   const [graphics, setGraphics] = useState<"pending" | "webgl" | "flat">("pending")
-  const [vortex, setVortex] = useState<Vortex | null>(null)
-  const [dark, setDark] = useState(false)
+  const [wave, setWave] = useState<StreamWave | null>(null)
+  const pending = useRef<number | null>(null)
 
   useEffect(() => {
     setGraphics(canUseWebGL() ? "webgl" : "flat")
-    const root = document.documentElement
-    const sync = () => setDark(root.classList.contains("dark"))
-    sync()
-    const observer = new MutationObserver(sync)
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] })
-    return () => observer.disconnect()
   }, [])
 
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-  const openFromKey = (index: number, origin: { x: number; y: number } = { x: 0.5, y: 0.5 }) => {
+  const openFromKey = (index: number) => {
     if (graphics !== "webgl" || calm()) {
       setSelected(index)
       return
     }
-    setVortex({ mode: "open", origin, index })
+    pending.current = index
+    setWave({ mode: "open", id: performance.now(), started: performance.now() })
   }
 
   const closeToBoard = () => {
@@ -200,20 +193,28 @@ export default function ProjectKeychain() {
       return
     }
     setSelected(null)
-    setVortex({ mode: "close", origin: { x: 0.5, y: 0.48 }, index: selected ?? 0 })
+    setWave({ mode: "close", id: performance.now(), started: performance.now() })
   }
 
-  const showBoard = selected === null || vortex?.mode === "close"
+  const showCanvas = graphics === "webgl" && (selected === null || wave !== null)
 
   return (
-    <div className={`relative mx-auto w-full max-w-3xl ${vortex ? "min-h-80 sm:min-h-96 md:min-h-[32rem]" : ""}`}>
+    <div className={`relative mx-auto w-full max-w-3xl ${wave ? "min-h-80 sm:min-h-96 md:min-h-[32rem]" : ""}`}>
       <p className="sr-only">
         Press a key to open a project.
       </p>
       {graphics === "webgl" ? (
-        <div className={showBoard ? undefined : "pointer-events-none absolute left-0 top-0 -z-10 w-full opacity-0"} aria-hidden={!showBoard}>
+        <div className={showCanvas ? (selected !== null ? "pointer-events-none absolute inset-0 z-20" : undefined) : "hidden"}>
           <SceneBoundary onFail={() => setGraphics("flat")}>
-            <KeyboardScene onSelect={openFromKey} />
+            <KeyboardScene
+              onSelect={openFromKey}
+              wave={wave}
+              concealKeyboard={selected !== null && wave?.mode === "open"}
+              onWaveMid={() => {
+                if (pending.current !== null) setSelected(pending.current)
+              }}
+              onWaveDone={() => setWave(null)}
+            />
           </SceneBoundary>
         </div>
       ) : (
@@ -223,22 +224,9 @@ export default function ProjectKeychain() {
           </div>
         )
       )}
-      {vortex && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-80 sm:h-96 md:h-[32rem]" data-whirlpool={vortex.mode}>
-          <LiquidWhirlpool
-            mode={vortex.mode}
-            origin={vortex.origin}
-            dark={dark}
-            onMid={() => {
-              if (vortex.mode === "open") setSelected(vortex.index)
-            }}
-            onDone={() => setVortex(null)}
-          />
-        </div>
-      )}
       <AnimatePresence mode="wait">
         {selected !== null && (
-          <Showcase index={selected} onChange={setSelected} onClose={closeToBoard} quick={vortex?.mode === "open"} />
+          <Showcase index={selected} onChange={setSelected} onClose={closeToBoard} quick={wave?.mode === "open"} />
         )}
       </AnimatePresence>
     </div>
