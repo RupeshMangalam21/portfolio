@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft, ChevronRight, ExternalLink, Github } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { projects } from "@/lib/projects"
+import ProjectMedia from "@/components/project-media"
 import type { StreamWave } from "@/components/liquid-stream"
 
 const KeyboardScene = dynamic(() => import("./keyboard-scene"), {
@@ -93,7 +94,12 @@ function Showcase({
       className="mx-auto w-full max-w-3xl overflow-hidden rounded-lg border border-border bg-card text-left shadow-sm"
     >
       <div className="grid md:grid-cols-2">
-        <img src={project.image} alt={project.title} className="aspect-[16/10] w-full object-cover md:aspect-auto md:h-full md:min-h-56" />
+        <div className="aspect-[16/10] w-full overflow-hidden md:aspect-auto md:h-full md:min-h-56">
+          <ProjectMedia
+            project={project}
+            className="h-full w-full object-cover"
+          />
+        </div>
         <div className="p-4 sm:p-5">
           <div className="mb-2 flex items-start justify-between gap-3">
             <h3 className="font-display text-2xl text-foreground">{project.title}</h3>
@@ -127,7 +133,7 @@ function Showcase({
               <Button size="sm" className="h-11" asChild>
                 <a href={project.demo} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="mr-2 h-4 w-4" />
-                  Demo
+                  Live
                 </a>
               </Button>
             )}

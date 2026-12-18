@@ -5,6 +5,7 @@ export type Project = {
   github?: string
   demo?: string
   image?: string
+  video?: string
   status?: string
 }
 
@@ -25,8 +26,9 @@ export const projects: Project[] = [
       "de-DE",
       "ja-JP",
     ],
-    demo: "https://inmycity-food.vercel.app",
-    image: "/inmycity-food.webp",
+    demo: "https://inmycity.food",
+    image: "/demos/inmycity-food-poster.png",
+    video: "/demos/inmycity-food.mp4",
   },
   {
     title: "fetchmydomain",
@@ -41,7 +43,8 @@ export const projects: Project[] = [
       "Zod",
     ],
     demo: "https://fetchmydomain.vercel.app",
-    image: "/fetchmydomain.webp",
+    image: "/demos/fetchmydomain-poster.png",
+    video: "/demos/fetchmydomain.mp4",
   },
   {
     title: "Pravaha",
@@ -49,14 +52,17 @@ export const projects: Project[] = [
       "Healthcare management for patients, doctors, and clinics across India.",
     technologies: ["Next.js 16", "TypeScript", "Tailwind", "Firebase"],
     demo: "https://pravaha.app",
-    image: "/pravaha.webp",
+    image: "/demos/pravaha-poster.png",
+    video: "/demos/pravaha.mp4",
   },
   {
     title: "steer.agent",
     description:
       "Command a team of specialised AI agents and watch every move in real time.",
     technologies: ["Next.js", "Prisma", "NextAuth", "Razorpay"],
-    image: "/steer-agent.webp",
+    demo: "https://steeragent.tech",
+    image: "/demos/steer-agent-poster.png",
+    video: "/demos/steer-agent.mp4",
     status: "In development",
   },
   {
@@ -64,7 +70,8 @@ export const projects: Project[] = [
     description:
       "A Chrome extension that rewrites plain-language prompts into structured prompts for major AI chats.",
     technologies: ["JavaScript", "Chrome Extension", "Manifest V3"],
-    image: "/cue.webp",
+    image: "/demos/cue-poster.png",
+    video: "/demos/cue.mp4",
     status: "In development",
   },
   {
@@ -79,6 +86,7 @@ export const projects: Project[] = [
       "Web APIs",
     ],
     github: "https://github.com/RupeshMangalam21/tabzen",
-    image: "/tabzen.png",
+    image: "/demos/tabzen-poster.png",
+    video: "/demos/tabzen.mp4",
   },
 ]
