@@ -15,11 +15,11 @@ export default function Loading() {
   }, [])
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-white dark:bg-gray-900 z-50">
-      <svg id="loading-octagon" className="w-24 h-24" viewBox="0 0 50 50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background text-foreground">
+      <svg id="loading-octagon" className="h-24 w-24" viewBox="0 0 50 50">
         <polygon
           points="15 5 35 5 45 15 45 35 35 45 15 45 5 35 5 15"
-          stroke="#64ffda"
+          stroke="currentColor"
           strokeWidth="2"
           fill="transparent"
         />

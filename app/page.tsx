@@ -6,17 +6,17 @@ import Projects from "@/components/projects"
 import Contact from "@/components/contact"
 
 export const metadata: Metadata = {
-  title: "Rupesh Mangalam | Software Developer",
-  description: "Portfolio and resume of Rupesh Mangalam, Software Developer",
+  title: "Rupesh Mangalam | Software Engineer",
+  description: "Software engineer in Chandigarh building full-stack web products and AI agent workflows, from consumer apps and real-time systems to automated validation.",
 }
 
 export default function Home() {
   return (
     <main className="min-h-screen">
       <Hero />
+      <Projects />
       <About />
       <Experience />
-      <Projects />
       <Contact />
     </main>
   )

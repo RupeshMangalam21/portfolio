@@ -1,82 +1,38 @@
-/* components/Hero.tsx */
 "use client"
 
-import { motion } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { ArrowDown, FileDown } from "lucide-react"
-import Link from "next/link"
-import FluidBackground from "./FluidBackground"
+import ProjectKeychain from "./project-keychain"
+import ProjectMarquee from "./project-marquee"
+
+function Spark() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="mx-1 inline h-7 w-7 align-[-3px]">
+      <path d="M12 2.2 13.9 9.1 20.8 11 13.9 12.9 12 19.8 10.1 12.9 3.2 11 10.1 9.1Z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function Stack() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="mx-1 inline h-7 w-7 align-[-3px]">
+      <rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M8 20h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
 
 export default function Hero() {
-  const container = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2, delayChildren: 0.3 },
-    },
-  }
-  const item = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1, transition: { duration: 0.5, ease: "easeOut" } },
-  }
-
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Fluid background */}
-      <FluidBackground />
-
-      {/* Hero content */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <motion.div variants={container} initial="hidden" animate="visible">
-          <motion.p variants={item} className="text-teal-500 dark:text-teal-400 text-lg md:text-xl mb-4">
-            Hello, my name is
-          </motion.p>
-          <motion.h1 variants={item} className="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-4">
-            Rupesh Mangalam
-          </motion.h1>
-          <motion.h2 variants={item} className="text-2xl md:text-4xl lg:text-5xl font-semibold text-gray-600 dark:text-gray-300 mb-6">
-            Software Developer
-          </motion.h2>
-          <motion.p variants={item} className="max-w-2xl mx-auto text-gray-600 dark:text-gray-400 text-lg mb-8">
-            Aspiring Fullstack Developer with a strong foundation in JavaScript, React, Node.js, and a growing
-            proficiency in backend technologies. Building user-centric, scalable applications.
-          </motion.p>
-          <motion.div variants={item} className="flex justify-center space-x-4 mb-8">
-          <Button asChild className="bg-teal-500 hover:bg-teal-600 text-white">
-            <Link href="#projects">View My Work</Link>
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            className="border-teal-500 text-teal-500 hover:bg-teal-50 dark:border-teal-400 dark:text-teal-400 dark:hover:bg-gray-800"
-          >
-            <a
-              href="https://drive.google.com/uc?export=download&id=1ug7JHf8L965KxW4FPd9d3W45KJVRX8OV"
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FileDown className="mr-2 h-4 w-4" />
-              Resume
-            </a>
-          </Button>
-        </motion.div>
-
-
-          {/* Centered arrow below content */}
-          <motion.div
-            variants={item}
-            className="flex justify-center"
-            animate={{ y: [0, 10, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5 }}
-          >
-            <Link href="#about" aria-label="Scroll down">
-              <ArrowDown className="text-teal-500 dark:text-teal-400 h-6 w-6" />
-            </Link>
-          </motion.div>
-        </motion.div>
-      </div>
+    <section id="home" className="px-5 pb-16 pt-24 sm:px-8 lg:px-12 lg:pt-16">
+      <p className="font-note text-2xl text-muted-foreground">hello, I&apos;m Rupesh</p>
+      <h1 className="mt-3 max-w-3xl font-display text-5xl leading-[0.95] text-foreground sm:text-6xl">
+        I build <Stack /> full-stack products and <Spark /> agent workflows.
+      </h1>
+      <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+        Product craft with a quality-first mindset, across TypeScript, Next.js, Python, and Java. From consumer apps and real-time systems to automated validation.
+      </p>
+      <p className="mt-6 font-note text-2xl text-muted-foreground">press a key</p>
+      <ProjectKeychain />
+      <ProjectMarquee />
     </section>
   )
 }
